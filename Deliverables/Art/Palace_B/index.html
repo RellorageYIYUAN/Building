@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f5ef">
+<title>紫禁营造师 · 古建模型图录</title>
+<style>
+:root{
+  --paper:#f7f5ef;--ink:#242c27;--faint:#66695f;--line:#d6d5c9;--red:#a13823;--jade:#1f5047;
+  --serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong","SimSun",serif;
+  --latin:Georgia,"Times New Roman",serif;--inset:clamp(20px,4.8vw,90px)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.7 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+button,a,summary{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{background:none;padding:0;border:none}
+a{text-decoration:none}
+button:hover,a:hover,summary:hover{color:var(--red)}
+:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+svg{width:19px;height:19px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round;flex:none}
+img{display:block;width:100%}
+p,h1,h2,h3,figure,dl,dd{margin:0}
+h1,h2,h3,summary{font-family:var(--serif)}
+[hidden]{display:none!important}
+.frame{max-width:1650px;margin:auto;padding-inline:var(--inset)}
+.bar,.row,.inline,.links,.heading,.heroFoot,.spec,.cardTitle,.resource,.dialogBar{display:flex;align-items:center}
+.bar,.row,.heading,.spec,.cardTitle,.resource,.dialogBar{justify-content:space-between}
+.inline{gap:8px}
+.bar{min-height:80px;gap:14px}
+header{border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:13px;white-space:nowrap}
+.seal{width:37px;height:37px;stroke:#fff8e7;stroke-width:1.55;background:var(--red);border-radius:3px}
+.brand b{font:700 24px var(--serif);letter-spacing:.085em}
+.brand span{border-left:1px solid #bbbbae;color:var(--faint);padding-left:15px;font-size:14px;letter-spacing:.11em}
+.links{gap:clamp(18px,2.5vw,40px);font-size:14px}
+.links a:last-child{color:var(--red)}
+.links a:hover{text-decoration:underline;text-underline-offset:6px}
+.feature{padding-block:clamp(24px,3vw,48px) clamp(36px,4vw,64px)}
+.featureGrid{display:grid;grid-template-columns:minmax(268px,29%) minmax(0,1fr);align-items:center;gap:clamp(28px,4.5vw,70px)}
+.story{padding-block:12px}
+.folio{display:flex;gap:15px;align-items:center;font-size:13px;letter-spacing:.14em;color:var(--red)}
+.folio::before{content:"";height:1px;width:33px;background:currentColor}
+.folio em{font:italic 18px var(--latin);letter-spacing:.03em}
+h1{margin:clamp(12px,1.65vw,28px) 0 15px;font-size:clamp(37px,4vw,63px);font-weight:700;letter-spacing:.055em;line-height:1.22}
+.intro{color:#4d544c;font-size:clamp(15px,1.14vw,18px);line-height:1.95;max-width:26em;min-height:5.85em;text-wrap:pretty}
+.spec{margin:clamp(15px,2vw,32px) 0;gap:12px;justify-content:flex-start;flex-wrap:wrap}
+.spec dt{color:var(--faint);font-size:12px;letter-spacing:.05em}
+.spec dd{margin-top:3px;font:clamp(20px,1.8vw,27px) var(--latin),var(--serif);font-variant-numeric:tabular-nums}
+.spec dd small{margin-left:4px;color:var(--faint);font:12px system-ui,sans-serif}
+.spec div+div{border-left:1px solid var(--line);padding-left:clamp(14px,1.5vw,25px);margin-left:clamp(2px,.8vw,12px)}
+.heroFoot{gap:24px}
+.primary{background:var(--jade);color:white;padding:11px 21px;border-radius:2px;letter-spacing:.04em;font-size:14px}
+.primary:hover{background:#123a33;color:white}
+.save{color:var(--faint);font-size:14px}
+.art{display:block;position:relative;cursor:zoom-in;background:#eeece4}
+.heroImg{width:100%;aspect-ratio:1.65;position:relative}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.enlarge{position:absolute;bottom:12px;right:12px;background:#fffdf6e8;color:var(--ink);padding:8px;display:grid;place-items:center;border-radius:2px;opacity:0;transition:opacity .16s}
+.art:is(:hover,:focus-visible) .enlarge{opacity:1}
+.thumbs{display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(10px,1.5vw,24px);margin-top:clamp(18px,2.1vw,34px)}
+.thumbs button{text-align:left;display:block;padding-bottom:9px;border-bottom:2px solid var(--line);color:var(--faint)}
+.thumbs img{height:clamp(58px,6vw,94px);object-fit:cover;margin-bottom:9px;background:#eeece4}
+.thumbs button span{display:flex;align-items:center;gap:9px;font-size:14px}
+.thumbs i{font:italic 15px var(--latin)}
+.thumbs button:is(:hover,[aria-pressed=true]){border-color:var(--red);color:var(--red)}
+.thumbs button[aria-pressed=true] span{font-weight:700}
+.section{border-top:1px solid var(--line);padding-block:clamp(32px,3.3vw,55px);scroll-margin-top:8px}
+.heading{gap:16px;flex-wrap:wrap;margin-bottom:25px}
+h2{font-size:clamp(27px,2.4vw,38px);line-height:1.4;letter-spacing:.06em}
+.kicker{color:var(--red);font-size:12px;letter-spacing:.11em;margin-bottom:7px}
+.sub{font-size:14px;color:var(--faint);margin-top:6px}
+.filters{display:flex;gap:clamp(18px,2vw,30px);font-size:14px}
+.filters button{padding:7px 0;border-bottom:2px solid transparent;color:var(--faint);white-space:nowrap}
+.filters small{margin-left:6px;font:14px var(--latin)}
+.filters button:is(:hover,[aria-pressed=true]){border-color:var(--red);color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:38px clamp(18px,2vw,32px)}
+.grid article{min-width:0;border-bottom:1px solid var(--line);padding-bottom:20px}
+.grid .art{width:100%;aspect-ratio:1.4}
+.meta{display:flex;align-items:center;justify-content:space-between;color:var(--faint);font-size:13px;margin:14px 0 3px}
+.meta span:first-child{font:13px var(--latin);text-transform:uppercase;letter-spacing:.12em;color:var(--red)}
+.cardTitle{gap:10px;line-height:1.4}
+.cardTitle h3{font-size:23px;letter-spacing:.04em}
+.cardTitle a{display:inline-flex;gap:6px;align-items:center;color:var(--jade);font-size:13px;border:1px solid #9db0a6;padding:5px 9px;border-radius:2px}
+.cardTitle a:hover{border-color:var(--jade);background:var(--jade);color:white}
+.cardTitle svg{width:15px;height:15px}
+.dims{margin-top:7px;font:18px/1.5 var(--latin);font-variant-numeric:tabular-nums}
+.dims small{font-size:14px}
+.description{font-size:14px;color:#585f56;margin-top:6px;line-height:1.8;overflow-wrap:anywhere}
+code{font: .94em Consolas,monospace}
+.coordinates{padding-block:0}
+.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:18px;margin-top:23px}
+.samples span{font-weight:600}
+.samples span::before{display:block;content:"";background:var(--sample);height:48px;margin-bottom:7px;border:1px solid #0001}
+.samples code{display:block;font-size:14px;color:var(--faint);font-weight:400}
+.rackLinks{display:flex;flex-wrap:wrap;gap:18px;color:var(--jade);margin-bottom:24px}
+.rackLinks a{border-bottom:1px solid currentColor}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding-block:26px;font-size:22px;font-weight:700;letter-spacing:.05em}
+summary::-webkit-details-marker{display:none}
+summary span{display:inline-flex;align-items:center;gap:12px;font:14px system-ui,sans-serif;color:var(--jade);letter-spacing:normal}
+details[open] summary svg {transform:rotate(180deg)}
+details[open] summary .collapsed,details:not([open]) summary .expanded{display:none}
+.coordinateNotes{font-size:14px;line-height:1.85;color:#525c53;max-width:85ch}
+.tableWrap{overflow-x:auto;margin:18px 0 28px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;white-space:nowrap}
+th,td{padding:10px 16px 10px 0;border-bottom:1px solid var(--line)}
+th{color:var(--jade);font-weight:600}
+td:not(:last-child){font-family:Consolas,monospace}
+.files{background:#173c35;color:#fffaf0}
+.files>.frame{padding-block:clamp(32px,4vw,65px)}
+.fileLayout{display:grid;grid-template-columns:1fr 1.85fr;gap:clamp(32px,5vw,88px)}
+.files .sub{color:#ccdad2}
+.fileList{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px}
+.resource{border-bottom:1px solid #ffffff45;gap:14px;padding:12px 0;line-height:1.6}
+.resource b{display:block;font-size:16px}
+.resource small{display:block;font-size:12px;color:#ceddd6;overflow-wrap:anywhere}
+.resource:hover,.resource:hover small{color:#f2c281}
+.resource:first-child{grid-column:1/-1}
+.resource:first-child b{font:700 22px var(--serif);margin-bottom:5px}
+.resource svg{width:21px;height:21px}
+.foot{padding-top:30px;font-size:13px;color:#c3d2ca;gap:10px}
+.foot a:hover{color:white}
+body:has(dialog[open]){overflow:hidden}
+dialog{background:#f9f8f3;color:var(--ink);padding:0;border:none;width:min(94vw,1690px);height:92vh;height:92dvh;max-width:none;max-height:none}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+dialog::backdrop{background:rgba(11,21,18,.81)}
+.dialogBar{padding:14px 20px;gap:10px;flex-wrap:wrap}
+.dialogBar b{font:700 21px var(--serif)}
+.dialogBar button,.dialogBar a{display:inline-flex;gap:7px;align-items:center;padding:5px;font-size:14px}
+.dialogBody{display:grid;grid-template:100% / 100%;overflow:auto;background:#e9e7df}
+#full{width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;cursor:zoom-in}
+#full.zoomed{width:auto;height:auto;min-width:100%;min-height:100%;cursor:zoom-out}
+#imageDetails{font-size:14px;color:var(--faint)}
+.smallRow{display:flex;gap:16px;align-items:center}
+@media(max-width:1080px){
+  :root{--inset:28px}
+  .featureGrid{grid-template-columns:270px minmax(0,1fr);gap:26px}
+  .story{padding:0}
+  .intro{font-size:14px;line-height:1.8;min-height:0}
+  .spec{margin-block:14px}
+  .spec div+div{margin-left:0;padding-left:13px}
+  .spec dd{font-size:20px}
+  .thumbs button span{font-size:13px;gap:6px}
+  .thumbs img{height:55px}
+  .fileLayout{grid-template-columns:1fr 2fr;gap:24px}
+}
+@media(max-width:860px){
+  .brand span{display:none}
+  .links{font-size:13px}
+  .featureGrid{grid-template-columns:1fr;gap:18px}
+  .story{display:grid;grid-template-columns:1fr auto;gap:9px 14px;align-items:center}
+  h1{margin:0;font-size:34px}
+  .intro{grid-column:1/-1;grid-row:3;max-width:none;min-height:3.6em}
+  .folio{grid-column:1/-1;font-size:12px}
+  .spec{margin:0;grid-column:2;grid-row:2;gap:12px}
+  .spec dd{font-size:19px}
+  .heroFoot{display:none}
+  .heroImg{aspect-ratio:1.75}
+  .heroImg .enlarge{opacity:1}
+  .thumbs{display:flex;overflow-x:auto;padding:4px 1px;scrollbar-width:thin}
+  .thumbs button{flex:1 0 90px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px}
+  .fileLayout{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  :root{--inset:18px}
+  .bar{min-height:auto;padding-block:14px;flex-wrap:wrap;gap:10px}
+  .brand{gap:10px}
+  .brand b{font-size:20px}
+  .brand span{display:inline;font-size:12px;padding-left:10px}
+  .seal{width:31px;height:31px}
+  .links{width:100%;justify-content:space-between;gap:6px;font-size:13px}
+  .links svg{width:15px}
+  .story{display:block}
+  .folio{font-size:12px}
+  h1{font-size:31px;margin:10px 0 8px}
+  .intro{min-height:0}
+  .spec{margin-top:14px;gap:18px}
+  .spec div+div{padding-left:18px}
+  .spec dt{font-size:11px}
+  .heroImg{aspect-ratio:1.48}
+  .thumbs{margin-top:11px;gap:12px}
+  .thumbs img{margin-bottom:7px}
+  .grid{grid-template-columns:1fr}
+  .heading{gap:10px;margin-bottom:18px}
+  .fileList{grid-template-columns:1fr}
+  .fileLayout{gap:15px}
+  .dialogBar{padding:9px 12px;gap:4px}
+  .dialogBar b{font-size:17px}
+  .smallRow{gap:6px}
+  #imageDetails{width:100%;font-size:13px}
+  .dialogBar button,.dialogBar a{gap:4px;font-size:13px}
+  .dialogBar svg{width:15px}
+  .zoomLabel{display:none}
+  .foot{align-items:flex-end;font-size:12px}
+  .foot a{white-space:nowrap}
+  summary{font-size:19px}
+}
+</style>
+</head>
+<body id="top">
+<svg aria-hidden="true" style="display:none"><defs>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+  <symbol id="open" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-10 10m0-9H5v14h14v-5"/></symbol>
+</defs></svg>
+<header>
+  <div class="frame bar">
+    <a href="#top" class="brand">
+      <svg class="seal" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 4h32v32H4ZM14 10h12m-10 0c-1 3-4 5-7 4h22c-3 1-6-1-7-4m-12 5v2h16v-2m-14 2c-2 2-4 3-7 2l2 2h22l2-2c-3 1-5 0-7-2M11 24h18m-16 0v6m14-6v6m-9-1v-3h4v3M9 31h22"/></svg>
+      <b>紫禁营造师</b><span>古建模型图录</span>
+    </a>
+    <nav class="links" aria-label="图录目录">
+      <a href="#views">全景与结构</a><a href="#models">构件图鉴</a><a href="#placement">摆放坐标</a><a class="inline" href="#files">资源下载 <svg><use href="#arrow"/></svg></a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="frame">
+    <section class="feature" id="views" aria-label="Unity 渲染图">
+      <div class="featureGrid">
+        <div class="story" aria-live="polite">
+          <div class="folio">工坊图记 <em id="folio">01 / 07</em></div>
+          <h1 id="heroTitle">九件成殿</h1>
+          <p class="intro" id="intro">浅石台基上立四根朱柱，额枋合围，青绿斗栱托起两层琉璃黄檐。最后安上带一对正吻的正脊，完成这座微缩殿宇。</p>
+          <dl class="spec" id="facts"></dl>
+          <div class="heroFoot">
+            <button class="inline primary" id="viewLarge"><svg><use href="#expand"/></svg>查看大图</button>
+            <a class="inline save" id="saveHero" href="Unity/Palace.png" download><svg><use href="#download"/></svg>保存原图</a>
+          </div>
+        </div>
+        <button class="art heroImg" aria-label="放大当前渲染图" id="hero">
+          <img id="mainImg" src="Unity/Palace.png" alt="拼合后的微缩殿宇" fetchpriority="high">
+          <span class="enlarge"><svg><use href="#expand"/></svg></span>
+        </button>
+      </div>
+      <div class="thumbs" id="thumbs" role="group" aria-label="切换参照图"></div>
+    </section>
+    <section class="section" id="models" aria-labelledby="modelTitle">
+      <div class="heading">
+        <div>
+          <h2 id="modelTitle">构件图鉴</h2>
+          <p class="sub">尺寸按宽 X × 高 Y × 深 Z 排列，单位为毫米。点击图片放大，可单独下载带材质的 GLB。</p>
+        </div>
+        <div class="filters" role="group" aria-label="筛选构件">
+          <button data-filter="all" aria-pressed="true">全部<small>13</small></button>
+          <button data-filter="piece" aria-pressed="false">拼装件<small>6</small></button>
+          <button data-filter="scene" aria-pressed="false">小院陈设<small>7</small></button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+    <section class="section" id="palette">
+      <h2>材质色板</h2>
+      <p class="sub">前七色取自模型的基础色。末色供交互提示使用。实际渲染受纹理、光照与反射影响。</p>
+      <div class="samples">
+        <span style="--sample:#E1D8C6">浅石<code>#E1D8C6</code></span>
+        <span style="--sample:#C53521">朱漆<code>#C53521</code></span>
+        <span style="--sample:#288980">青绿<code>#288980</code></span>
+        <span style="--sample:#325774">石青<code>#325774</code></span>
+        <span style="--sample:#F4A622">琉璃黄<code>#F4A622</code></span>
+        <span style="--sample:#F6B852">描金<code>#F6B852</code></span>
+        <span style="--sample:#82442D">木色<code>#82442D</code></span>
+        <span style="--sample:#77E7D4">提示高亮<code>#77E7D4</code></span>
+      </div>
+    </section>
+    <section class="section coordinates" id="placement">
+      <details id="coords">
+        <summary>九件摆放坐标<span><span class="collapsed">展开</span><span class="expanded">收起</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+        <p class="coordinateNotes">以下均为局部坐标 (X, Y, Z)，单位为米。Y 轴朝上，玩家位于 −Z 侧。<code>AssemblyRoot</code> 对齐工作台面中心，<code>TrayRoot</code> 位于其正下方的地面。台基因前阶向玩家偏移 20 mm，柱位仍按 <code>AssemblyRoot</code> 计算。</p>
+        <div class="tableWrap" tabindex="0" role="region" aria-label="就位与取件坐标">
+          <table>
+            <thead><tr><th>节点 ID</th><th>拼合 · AssemblyRoot</th><th>取件 · TrayRoot</th><th>架位</th></tr></thead>
+            <tbody>
+              <tr><td>Base_01</td><td>(0, 0, -0.020)</td><td>(-1.600, 0.710, -0.220)</td><td>左前</td></tr>
+              <tr><td>Pillar_01</td><td>(-0.190, 0.044, -0.114)</td><td>(-1.960, 0.925, 0.240)</td><td>左后</td></tr>
+              <tr><td>Pillar_02</td><td>(0.190, 0.044, -0.114)</td><td>(-1.720, 0.925, 0.240)</td><td>左后</td></tr>
+              <tr><td>Pillar_03</td><td>(-0.190, 0.044, 0.114)</td><td>(-1.480, 0.925, 0.240)</td><td>左后</td></tr>
+              <tr><td>Pillar_04</td><td>(0.190, 0.044, 0.114)</td><td>(-1.240, 0.925, 0.240)</td><td>左后</td></tr>
+              <tr><td>Frame_01</td><td>(0, 0.176, 0)</td><td>(1.910, 0.710, -0.220)</td><td>右前</td></tr>
+              <tr><td>Bracket_01</td><td>(0, 0.206, 0)</td><td>(1.345, 0.925, 0.240)</td><td>右后</td></tr>
+              <tr><td>Roof_01</td><td>(0, 0.254, 0)</td><td>(1.360, 0.710, -0.220)</td><td>右前</td></tr>
+              <tr><td>Ridge_01</td><td>(0, 0.360, 0)</td><td>(1.900, 0.925, 0.240)</td><td>右后</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="rackLinks">
+          <a href="Unity/RackLeft.png" target="_blank" rel="noopener">左架近景 ↗</a>
+          <a href="Unity/RackRight.png" target="_blank" rel="noopener">右架近景 ↗</a>
+          <a href="placement.csv" download>下载九件坐标表</a>
+        </div>
+      </details>
+    </section>
+  </div>
+  <section class="files" id="files">
+    <div class="frame">
+      <div class="fileLayout">
+        <div>
+          <h2>资源下载</h2>
+          <p class="sub">Unity 6000.7.1f1 · URP 17.7.0</p>
+          <p class="sub">在 Unity 中打开 <code>PalaceArtPreview.unity</code> 查看小院。预制体只含视觉构件与定位点，碰撞、抓取和插槽由集成端配置。</p>
+        </div>
+        <div class="fileList">
+          <a class="resource" href="Palace_B_URP.unitypackage" download><span><b>Unity 美术资源包</b><small>Palace_B_URP.unitypackage</small></span><svg><use href="#download"/></svg></a>
+          <a class="resource" href="Palace_B_FBX.zip" download><span><b>FBX 模型包</b><small>Palace_B_FBX.zip</small></span><svg><use href="#download"/></svg></a>
+          <a class="resource" href="Palace_B_Source.zip" download><span><b>参数化建模源码</b><small>Palace_B_Source.zip</small></span><svg><use href="#download"/></svg></a>
+          <a class="resource" href="sources.csv" download><span><b>素材来源记录</b><small>sources.csv</small></span><svg><use href="#download"/></svg></a>
+          <a class="resource" href="README.md" target="_blank" rel="noopener"><span><b>交付与使用说明</b><small>README.md</small></span><svg><use href="#open"/></svg></a>
+        </div>
+      </div>
+      <div class="row foot"><span>紫禁营造师 · 分工 B　/　Unity 渲染图</span><a href="#top">返回顶部 ↑</a></div>
+    </div>
+  </section>
+</main>
+<dialog id="viewer" aria-labelledby="viewerName">
+  <div class="dialogBar">
+    <b id="viewerName"></b>
+    <div class="smallRow">
+      <button id="zoomToggle" aria-label="切换原始大小"><svg><use href="#zoom"/></svg><span class="zoomLabel">原始大小</span></button>
+      <a id="original" target="_blank" rel="noopener"><svg><use href="#open"/></svg>原图</a>
+      <button id="dismiss" aria-label="关闭大图"><svg><use href="#close"/></svg></button>
+    </div>
+  </div>
+  <div class="dialogBody" id="scrollArea"><img id="full" alt=""></div>
+  <div class="dialogBar">
+    <div class="smallRow"><button id="previous"><svg><use href="#prev"/></svg>上一张</button><button id="nextImage">下一张<svg><use href="#next"/></svg></button></div>
+    <div id="imageDetails"></div>
+    <div class="smallRow"><a download id="savePng"><svg><use href="#download"/></svg>保存 PNG</a><a download id="saveGlb"><svg><use href="#download"/></svg>下载 GLB</a></div>
+  </div>
+</dialog>
+<script>
+'use strict';
+const scenes = [
+  ['Palace','整殿参照','九件成殿','浅石台基上立四根朱柱，额枋合围，青绿斗栱托起两层琉璃黄檐。最后安上带一对正吻的正脊，完成这座微缩殿宇。',[['通宽',600,'mm'],['通高',400,'mm'],['进深',420,'mm']]],
+  ['Courtyard','小院全景','营造小院','从开场信息牌走向营造案，两侧的陈列架提供拼装件。北侧观赏台上的成品供玩家对照结构与朝向。',[['环境件',7,'类'],['陈列架',2,'座'],['工作台',1,'张']]],
+  ['Exploded','分层结构','层层相承','从下往上看，四柱落在台基的四个圆心上。额枋把柱头连成一圈，斗栱向外出挑，承接重檐。屋顶和正脊分两步安装。',[['拼装阶段',6,'步'],['构件种类',6,'类'],['拼装件',9,'件']]],
+  ['Racks','左右陈列','分架取件','左架前层放台基，后层放四根朱柱。右架前层并排放置重檐顶与额枋框，后层陈列斗栱和正脊。',[['前层高度',710,'mm'],['后层高度',925,'mm']]],
+  ['TrayTop','托盘俯视','留出取件余量','从上方核对九个初始位置。前层净深 442 mm，屋顶进深 420 mm。屋顶居中时，前后各留 11 mm。',[['左架',5,'件'],['右架',4,'件'],['托盘点',9,'个']]],
+  ['Front','正面','柱网与出檐','前阶面向玩家，左右柱心相距 380 mm。额枋与柱头对正，从正面核对两层黄瓦檐和正脊的左右对称。',[['柱心横距',380,'mm'],['檐宽',600,'mm']]],
+  ['Side','侧面','檐口与脊座','侧面可核对屋顶平座与正脊的贴合。脊座深 24 mm，正脊底面深度上限 22 mm，两侧各有至少 1 mm 余量。',[['柱心纵距',228,'mm'],['脊座深度',24,'mm']]]
+].map(([id,label,title,intro,facts]) => ({id,label,title,intro,facts,src:'Unity/'+id+'.png'}));
+const models = [
+  ['Base','浅石台基','1 件',[524,44,364],'前阶朝向玩家。四个齐平的柱位圆心围成 380 × 228 mm 的矩形。'],
+  ['Pillar','朱漆柱','复用 4 件',[54,132,54],'朱柱与石质柱础连为一体，柱头平整。四个位置共用同一模型，可互换。'],
+  ['Frame','额枋框','1 件',[438,30,286],'两长两短围成中空框，梁轴距为 380 × 228 mm，四角与柱头对齐。'],
+  ['Bracket','斗栱层','1 件',[507,48,355],'整层青绿斗栱保留通空和分层出挑。长边五攒、短边三攒，均计入角位。'],
+  ['Roof','重檐顶','1 件',[600,106,420],'双层黄瓦檐合为一件。顶面留出 284 × 24 mm 平座，供最后一步安放正脊。'],
+  ['Ridge','正脊与正吻','1 件',[292,40,25],'两端正吻相向，与正脊合为一件。接触底面不超过 280 × 22 mm，正吻可外挑。'],
+  ['Paving','青石铺地','平铺复用',[1200,70,800],'沿 X 轴每隔 1.2 m、Z 轴每隔 0.8 m 拼接。铺地上表面与场地齐平。'],
+  ['Wall','宫墙','分段复用',[2000,2400,542],'红墙上覆黄瓦压顶。两端相接延长墙面，宫灯独立悬挂。'],
+  ['Workbench','营造工作台','1 张',[1480,800,800],'长边朝向玩家。台面正中的 AssemblyAnchor 距地 0.8 m，整殿在此拼合。'],
+  ['Rack','双层陈列架','左右各 1 座',[1300,1000,920],'前层高 710 mm，后层高 925 mm。左右架共用一份模型，前层净深 442 mm。'],
+  ['Lantern','六角宫灯','悬挂复用',[328,728,284],'六角灯身下垂束状流苏。提环内的 HangAnchor 用于定位，灯光在场景中配置。'],
+  ['Sign','开场信息牌','1 块',[1380,1742,430],'正面预留 1116 × 816 mm 空白区。以 SignAnchor 对齐动态标题、姓名、说明与按钮。'],
+  ['Stand','成品观赏台','1 座',[920,760,760],'顶面中心的 DisplayAnchor 用于对齐整殿参照。展示模型复用九件拼合结构。']
+].map(([id,label,count,size,note],i) => ({id,label,count,size,note,group:i<6?'piece':'scene',src:'Unity/Items/'+id+'.png',file:'Models/'+id+'.glb'}));
+const get=id=>document.getElementById(id);
+const serial=n=>String(n).padStart(2,'0');
+const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+let selected=0, active=models, sequence=scenes, cursor=0;
+function selectScene(i) {
+  selected=i;
+  const s=scenes[i];
+  get('folio').textContent=serial(i+1)+' / '+serial(scenes.length);
+  get('heroTitle').textContent=s.title;
+  get('intro').textContent=s.intro;
+  get('mainImg').src=s.src;
+  get('mainImg').alt=s.label;
+  get('saveHero').href=s.src;
+  get('facts').innerHTML=s.facts.map(([t,n,u])=>'<div><dt>'+t+'</dt><dd>'+n+'<small>'+u+'</small></dd></div>').join('');
+  Array.from(get('thumbs').children).forEach((button,j)=>button.setAttribute('aria-pressed',i===j));
+}
+scenes.forEach((s,i)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<img src="'+s.src+'" alt=""><span><i>'+serial(i+1)+'</i>'+s.label+'</span>';
+  b.onclick=()=>selectScene(i);
+  get('thumbs').append(b);
+});
+selectScene(0);
+models.forEach((m,i)=>{
+  const article=document.createElement('article');
+  article.dataset.group=m.group;
+  article.innerHTML='<button class="art" aria-label="放大'+m.label+'"><img loading="lazy" src="'+m.src+'" alt="'+m.label+'"><span class="enlarge">'+icon('expand')+'</span></button>'+
+    '<div class="meta"><span>'+serial(i+1)+' / '+m.id+'</span><span>'+m.count+'</span></div>'+
+    '<div class="cardTitle"><h3>'+m.label+'</h3><a href="'+m.file+'" download aria-label="下载'+m.label+' GLB">'+icon('download')+' GLB</a></div>'+
+    '<div class="dims">'+m.size.join(' × ')+' <small>mm</small></div><p class="description">'+m.note+'</p>';
+  article.querySelector('button').onclick=()=>show(active,active.indexOf(m));
+  get('grid').append(article);
+});
+const filters=document.querySelectorAll('[data-filter]');
+filters.forEach(button=>button.onclick=()=>{
+  const f=button.dataset.filter;
+  active=models.filter(m=>f==='all'||m.group===f);
+  filters.forEach(b=>b.setAttribute('aria-pressed',button===b));
+  Array.from(get('grid').children).forEach(a=>a.hidden=f!=='all'&&f!==a.dataset.group);
+});
+const viewer=get('viewer'), full=get('full');
+function zoom(on) {
+  full.classList.toggle('zoomed',on);
+  get('zoomToggle').querySelector('span').textContent=on?'适应窗口':'原始大小';
+  get('zoomToggle').setAttribute('aria-pressed',on);
+  const area=get('scrollArea');
+  area.scrollLeft=(area.scrollWidth-area.clientWidth)/2;
+  area.scrollTop=(area.scrollHeight-area.clientHeight)/2;
+}
+function show(list,i) {
+  sequence=list;
+  cursor=(i+list.length)%list.length;
+  const m=sequence[cursor];
+  full.src=m.src;
+  full.alt=m.label;
+  get('viewerName').textContent=m.label;
+  get('imageDetails').textContent=serial(cursor+1)+' / '+serial(sequence.length)+(m.size?'　'+m.size.join(' × ')+' mm':'');
+  get('original').href=m.src;
+  get('savePng').href=m.src;
+  get('saveGlb').hidden=!m.file;
+  if(m.file) get('saveGlb').href=m.file;
+  if(!viewer.open) viewer.showModal();
+  zoom(false);
+}
+get('hero').onclick=get('viewLarge').onclick=()=>show(scenes,selected);
+get('zoomToggle').onclick=full.onclick=()=>zoom(!full.classList.contains('zoomed'));
+get('previous').onclick=()=>show(sequence,cursor-1);
+get('nextImage').onclick=()=>show(sequence,cursor+1);
+get('dismiss').onclick=()=>viewer.close();
+viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
+viewer.addEventListener('close',()=>{if(sequence===scenes)selectScene(cursor)});
+viewer.addEventListener('keydown',e=>{
+  if(full.classList.contains('zoomed'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();
+    show(sequence,cursor+(e.key==='ArrowLeft'?-1:1));
+  }
+});
+document.querySelector('a[href="#placement"]').onclick=()=>get('coords').open=true;
+if(location.hash==='#placement')get('coords').open=true;
+</script>
+</body>
+</html>

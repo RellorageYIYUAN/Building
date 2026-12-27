@@ -1,0 +1,188 @@
+[
+  {
+    "name": "Base",
+    "size_mm": [
+      524,
+      44,
+      364
+    ],
+    "triangles": 7308,
+    "map_size": 1024,
+    "open_edges": 0,
+    "connected_shells": 1,
+    "normal_errors": 0
+  },
+  {
+    "name": "Pillar",
+    "size_mm": [
+      54,
+      132,
+      54
+    ],
+    "triangles": 7604,
+    "map_size": 1024,
+    "open_edges": 0,
+    "connected_shells": 1,
+    "normal_errors": 0
+  },
+  {
+    "name": "Frame",
+    "size_mm": [
+      438,
+      30,
+      286
+    ],
+    "triangles": 8380,
+    "map_size": 2048,
+    "open_edges": 0,
+    "connected_shells": 1,
+    "normal_errors": 0,
+    "opening_mm": [
+      329.7,
+      177.75
+    ]
+  },
+  {
+    "name": "Bracket",
+    "size_mm": [
+      507,
+      48,
+      355
+    ],
+    "triangles": 29154,
+    "map_size": 2048,
+    "open_edges": 0,
+    "connected_shells": 1,
+    "normal_errors": 0,
+    "open_count": 12,
+    "opening_mm": [
+      350.31,
+      198.25
+    ]
+  },
+  {
+    "name": "Roof",
+    "size_mm": [
+      600,
+      106,
+      420
+    ],
+    "triangles": 51866,
+    "map_size": 2048,
+    "open_edges": 0,
+    "connected_shells": 1,
+    "normal_errors": 0,
+    "joint_mm": [
+      284.0,
+      24.0
+    ]
+  },
+  {
+    "name": "Ridge",
+    "size_mm": [
+      292,
+      40,
+      25
+    ],
+    "triangles": 6368,
+    "map_size": 1024,
+    "open_edges": 0,
+    "connected_shells": 1,
+    "normal_errors": 0,
+    "joint_mm": [
+      280.0,
+      20.347
+    ]
+  },
+  {
+    "name": "Paving",
+    "size_mm": [
+      1200,
+      70,
+      800
+    ],
+    "triangles": 978,
+    "map_size": 1024,
+    "open_edges": 0,
+    "connected_shells": 1,
+    "normal_errors": 0
+  },
+  {
+    "name": "Wall",
+    "size_mm": [
+      2000,
+      2400,
+      542
+    ],
+    "triangles": 9542,
+    "map_size": 2048,
+    "open_edges": 0,
+    "connected_shells": 1,
+    "normal_errors": 0
+  },
+  {
+    "name": "Workbench",
+    "size_mm": [
+      1480,
+      800,
+      800
+    ],
+    "triangles": 5206,
+    "map_size": 2048,
+    "open_edges": 0,
+    "connected_shells": 1,
+    "normal_errors": 0
+  },
+  {
+    "name": "Rack",
+    "size_mm": [
+      1300,
+      1000,
+      920
+    ],
+    "triangles": 4082,
+    "map_size": 2048,
+    "open_edges": 0,
+    "connected_shells": 1,
+    "normal_errors": 0
+  },
+  {
+    "name": "Lantern",
+    "size_mm": [
+      328,
+      728,
+      284
+    ],
+    "triangles": 19804,
+    "map_size": 2048,
+    "open_edges": 0,
+    "connected_shells": 1,
+    "normal_errors": 0
+  },
+  {
+    "name": "Sign",
+    "size_mm": [
+      1380,
+      1742,
+      430
+    ],
+    "triangles": 3160,
+    "map_size": 1024,
+    "open_edges": 0,
+    "connected_shells": 1,
+    "normal_errors": 0
+  },
+  {
+    "name": "Stand",
+    "size_mm": [
+      920,
+      760,
+      760
+    ],
+    "triangles": 5700,
+    "map_size": 1024,
+    "open_edges": 0,
+    "connected_shells": 1,
+    "normal_errors": 0
+  }
+]

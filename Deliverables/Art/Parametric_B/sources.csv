@@ -1,0 +1,2 @@
+编号,资产,作者,原始来源,制作工具,AI参与范围,外部生成任务,制作修改,源文件,可用范围
+04_Bracket,青绿描金斗栱,B组（署名待填）,分工B参数化制图源代码 palace.bracket(),Python + NumPy + manifold3d + C++ + Unity 6000.7.1f1,OpenAI Codex 辅助编写几何转换与材质烘焙代码并在Unity中验证,无,修正面朝向并调整金边和倒角合并实体展开UV烘焙基础色及材质贴图并验证开孔,../Tripo_B/source/palace.py 与 Parametric_B/source,紫禁营造师课程项目及组内联调

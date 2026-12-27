@@ -1,0 +1,39 @@
+Unity 6000.7.1f1  /  URP 17.7.0  /  Workshop.Art.PalaceArtBuilder.VerifyAndPack
+[PalaceArt] OK Base: 7308 triangles, 10857 vertices, (0.52400, 0.04400, 0.36400), 1024 px
+[PalaceArt] OK Pillar: 7604 triangles, 8503 vertices, (0.05400, 0.13200, 0.05400), 1024 px
+[PalaceArt] OK Frame: 8380 triangles, 11750 vertices, (0.43800, 0.03000, 0.28600), 2048 px
+[PalaceArt] OK Bracket: 29154 triangles, 53280 vertices, (0.50700, 0.04800, 0.35500), 2048 px
+[PalaceArt] OK Roof: 51866 triangles, 64372 vertices, (0.60000, 0.10600, 0.42000), 2048 px
+[PalaceArt] OK Ridge: 6368 triangles, 9120 vertices, (0.29200, 0.04000, 0.02500), 1024 px
+[PalaceArt] OK Paving: 978 triangles, 1702 vertices, (1.20000, 0.07000, 0.80000), 1024 px
+[PalaceArt] OK Wall: 9542 triangles, 12508 vertices, (2.00000, 2.40000, 0.54200), 2048 px
+[PalaceArt] OK Workbench: 5206 triangles, 9074 vertices, (1.48000, 0.80000, 0.80000), 2048 px
+[PalaceArt] OK Rack: 4082 triangles, 7073 vertices, (1.30000, 1.00000, 0.92000), 2048 px
+[PalaceArt] OK Lantern: 19804 triangles, 28480 vertices, (0.32800, 0.72800, 0.28400), 2048 px
+[PalaceArt] OK Sign: 3160 triangles, 5649 vertices, (1.38000, 1.74200, 0.43000), 1024 px
+[PalaceArt] OK Stand: 5700 triangles, 8531 vertices, (0.92000, 0.76000, 0.76000), 1024 px
+[PalaceArt] WorkshopLayout.ValidateInputs passed
+[PalaceArt] Nine nested instances, nine empty homes and four anchors verified
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Courtyard.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Racks.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/TrayTop.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/RackLeft.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/RackRight.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Palace.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Front.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Side.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Exploded.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Items/Base.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Items/Pillar.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Items/Frame.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Items/Bracket.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Items/Roof.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Items/Ridge.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Items/Paving.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Items/Wall.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Items/Workbench.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Items/Rack.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Items/Lantern.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Items/Sign.png
+[PalaceArt] Rendered Deliverables/Art/Palace_B/Unity/Items/Stand.png
+[PalaceArt] PASS | Exported 68 assets
