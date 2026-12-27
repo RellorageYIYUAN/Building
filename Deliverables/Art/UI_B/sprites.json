@@ -1,0 +1,254 @@
+[
+  {
+    "name": "PanelOpening",
+    "kind": "panel",
+    "width": 1100,
+    "height": 800,
+    "border": [
+      320,
+      167,
+      320,
+      186
+    ],
+    "label": "开场 · 云阙",
+    "usage": "1100 × 800 · Image.Sliced"
+  },
+  {
+    "name": "PanelOrder",
+    "kind": "panel",
+    "width": 1100,
+    "height": 800,
+    "border": [
+      320,
+      167,
+      320,
+      186
+    ],
+    "label": "工单 · 青绘",
+    "usage": "1100 × 800 · Image.Sliced"
+  },
+  {
+    "name": "PanelComplete",
+    "kind": "panel",
+    "width": 1100,
+    "height": 800,
+    "border": [
+      320,
+      167,
+      320,
+      186
+    ],
+    "label": "完成 · 朱金",
+    "usage": "1100 × 800 · Image.Sliced"
+  },
+  {
+    "name": "ButtonRed_Normal",
+    "kind": "button",
+    "width": 580,
+    "height": 148,
+    "border": [
+      96,
+      51,
+      96,
+      51
+    ],
+    "label": "朱漆 · 普通",
+    "usage": "580 × 148 / 286 × 148 · Image.Sliced"
+  },
+  {
+    "name": "ButtonJade_Normal",
+    "kind": "button",
+    "width": 580,
+    "height": 148,
+    "border": [
+      96,
+      51,
+      96,
+      51
+    ],
+    "label": "青绿 · 普通",
+    "usage": "580 × 148 / 286 × 148 · Image.Sliced"
+  },
+  {
+    "name": "ButtonRed_Highlighted",
+    "kind": "button",
+    "width": 580,
+    "height": 148,
+    "border": [
+      96,
+      51,
+      96,
+      51
+    ],
+    "label": "朱漆 · 悬停",
+    "usage": "580 × 148 / 286 × 148 · Image.Sliced"
+  },
+  {
+    "name": "ButtonJade_Highlighted",
+    "kind": "button",
+    "width": 580,
+    "height": 148,
+    "border": [
+      96,
+      51,
+      96,
+      51
+    ],
+    "label": "青绿 · 悬停",
+    "usage": "580 × 148 / 286 × 148 · Image.Sliced"
+  },
+  {
+    "name": "ButtonRed_Pressed",
+    "kind": "button",
+    "width": 580,
+    "height": 148,
+    "border": [
+      96,
+      51,
+      96,
+      51
+    ],
+    "label": "朱漆 · 按下",
+    "usage": "580 × 148 / 286 × 148 · Image.Sliced"
+  },
+  {
+    "name": "ButtonJade_Pressed",
+    "kind": "button",
+    "width": 580,
+    "height": 148,
+    "border": [
+      96,
+      51,
+      96,
+      51
+    ],
+    "label": "青绿 · 按下",
+    "usage": "580 × 148 / 286 × 148 · Image.Sliced"
+  },
+  {
+    "name": "HintBox",
+    "kind": "hint",
+    "width": 1000,
+    "height": 120,
+    "border": [
+      76,
+      47,
+      76,
+      47
+    ],
+    "label": "提示框 · 杏笺",
+    "usage": "1000 × 120 · Image.Sliced"
+  },
+  {
+    "name": "KnowledgeCard",
+    "kind": "hint",
+    "width": 1000,
+    "height": 248,
+    "border": [
+      76,
+      47,
+      76,
+      47
+    ],
+    "label": "知识卡 · 玉版",
+    "usage": "1000 × 248 · Image.Sliced"
+  },
+  {
+    "name": "Auspice",
+    "kind": "ornament",
+    "width": 320,
+    "height": 64,
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "label": "如意云肩",
+    "usage": "320 × 64 · Simple"
+  },
+  {
+    "name": "StepEmpty",
+    "kind": "ornament",
+    "width": 48,
+    "height": 48,
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "label": "进度 · 待装",
+    "usage": "32 × 32 · Image.Simple"
+  },
+  {
+    "name": "StepFilled",
+    "kind": "ornament",
+    "width": 48,
+    "height": 48,
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "label": "进度 · 已装",
+    "usage": "32 × 32 · Image.Simple"
+  },
+  {
+    "name": "Floor_Normal",
+    "kind": "floor",
+    "width": 512,
+    "height": 512,
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "label": "停靠标记 · 普通",
+    "usage": "0.40 m · Floor"
+  },
+  {
+    "name": "Floor_Highlighted",
+    "kind": "floor",
+    "width": 512,
+    "height": 512,
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "label": "停靠标记 · 选中",
+    "usage": "0.40 m · Floor"
+  },
+  {
+    "name": "Floor_Pressed",
+    "kind": "floor",
+    "width": 512,
+    "height": 512,
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "label": "停靠标记 · 确认",
+    "usage": "0.40 m · Floor"
+  },
+  {
+    "name": "PalaceCloud",
+    "kind": "ornament",
+    "width": 2172,
+    "height": 724,
+    "border": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "label": "重檐云阙 · 题花",
+    "usage": "690 × 230 · Image.Simple"
+  }
+]

@@ -1,0 +1,28 @@
+Unity 6000.7.1f1  /  URP 17.7.0  /  B art preview copy
+[UI_B] OK PanelOpening 1100x800 (320.00, 167.00, 320.00, 186.00)  RGBA32
+[UI_B] OK PanelOrder 1100x800 (320.00, 167.00, 320.00, 186.00)  RGBA32
+[UI_B] OK PanelComplete 1100x800 (320.00, 167.00, 320.00, 186.00)  RGBA32
+[UI_B] OK ButtonRed_Normal 580x148 (96.00, 51.00, 96.00, 51.00)  RGBA32
+[UI_B] OK ButtonJade_Normal 580x148 (96.00, 51.00, 96.00, 51.00)  RGBA32
+[UI_B] OK ButtonRed_Highlighted 580x148 (96.00, 51.00, 96.00, 51.00)  RGBA32
+[UI_B] OK ButtonJade_Highlighted 580x148 (96.00, 51.00, 96.00, 51.00)  RGBA32
+[UI_B] OK ButtonRed_Pressed 580x148 (96.00, 51.00, 96.00, 51.00)  RGBA32
+[UI_B] OK ButtonJade_Pressed 580x148 (96.00, 51.00, 96.00, 51.00)  RGBA32
+[UI_B] OK HintBox 1000x120 (76.00, 47.00, 76.00, 47.00)  RGBA32
+[UI_B] OK KnowledgeCard 1000x248 (76.00, 47.00, 76.00, 47.00)  RGBA32
+[UI_B] OK Auspice 320x64 (0.00, 0.00, 0.00, 0.00)  RGBA32
+[UI_B] OK StepEmpty 48x48 (0.00, 0.00, 0.00, 0.00)  RGBA32
+[UI_B] OK StepFilled 48x48 (0.00, 0.00, 0.00, 0.00)  RGBA32
+[UI_B] OK Floor_Normal 512x512 (0.00, 0.00, 0.00, 0.00)  RGBA32
+[UI_B] OK Floor_Highlighted 512x512 (0.00, 0.00, 0.00, 0.00)  RGBA32
+[UI_B] OK Floor_Pressed 512x512 (0.00, 0.00, 0.00, 0.00)  RGBA32
+[UI_B] OK PalaceCloud 2172x724 (0.00, 0.00, 0.00, 0.00)  RGBA32
+[UI_B] Rendered Overview
+[UI_B] Rendered Opening
+[UI_B] Rendered Order
+[UI_B] Rendered Complete
+[UI_B] Rendered Knowledge
+[UI_B] Rendered Sign
+[UI_B] Rendered SignOpening
+[UI_B] Rendered Floor
+[UI_B] PASS 18 sprites and metadata. No scenes or scripts included.
