@@ -1,0 +1,16 @@
+Unity 6000.7.1f1 (d6f3d73be958) / Windows / XR Interaction Toolkit 3.7.0
+Integration copy / WORKSHOP_USE_C / simulator input + actual UI buttons
+[Workshop] PREFLIGHT_PASS duplicate, scale, missing ID rejected.
+[Workshop] Saved Assets/Workshop/Scenes/Workshop.unity, 9 pieces, 9 sockets, provider Workshop.Assembly.
+[Workshop] Saved Assets/Workshop/Scenes/Workshop.unity, 9 pieces, 9 sockets, provider Workshop.Assembly.
+[Workshop] RELOAD_PASS 9 pieces, 9 slots, persistent UI and player.
+[Workshop] RELOAD_PASS 9 pieces, 9 slots, persistent UI and player.
+[Workshop] MOUSE_PASS right controller, Start/Hint/Recall/Reset clicked once each.
+[Workshop] SIGN_PASS actual Start button via simulated left trigger.
+[Workshop] INPUT_PASS HMD=1 controllers=2 grips=2 turn=45 teleports=1
+[Workshop] ROUNDS_PASS rounds=3 placements=27 completed=3 resets=4 poseTolerance=3mm
+Standalone RulesTest / default defines / reopen + play
+C_BIND_PASS RulesTest 9+9 UI camera audio light buttons
+C_GLYPH_PASS SimSun 斗栱额枋正脊正吻
+C_GLYPH_PASS Microsoft YaHei 斗栱额枋正脊正吻
+C_RULES_PASS rounds=3 placements=27 completed=3 replay=2 reset=3 UI=5 buttons

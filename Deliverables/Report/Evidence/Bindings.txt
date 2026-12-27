@@ -1,0 +1,26 @@
+#BuildManager / BuildSystem
+pieces=9 references
+slots=9 references
+feedback=BuildSystem (AudioSource)
+seated=Joint (AudioClip)
+finished=Seal (AudioClip)
+testLight=CompletionLight (Light)
+#WorkshopUI / WorkshopUI
+manager=BuildSystem (BuildManager)
+eventCamera=Main Camera (Camera)
+projectTitle=紫禁营造师
+begin=Start (Button)
+hint=Hint (Button)
+recall=Recall (Button)
+reset=Reset (Button)
+replay=Replay (Button)
+#BuildPiece / Pillar_04
+pieceId=Pillar_04
+kind=Pillar
+grab=Pillar_04 (XRGrabInteractable)
+home=Pillar_04 (Transform)
+#BuildSocket / Pillar_01
+slotId=Pillar_01
+kind=Pillar
+socket=Pillar_01 (XRSocketInteractor)
+hint=Hint (GameObject)
