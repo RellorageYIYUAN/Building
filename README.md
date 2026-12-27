@@ -1,14 +1,22 @@
-# 紫禁营造师 · 工坊开工包
+# 紫禁营造师 · 营造工坊
 
-当前交付为三人组技术验证工程。进入后先用两件积木确认环境，等组长下派后再做九件古建。开场、小院和正式关卡尚未制作。
+Unity `6000.7.1f1`。打开 [Workshop.unity](Assets/Workshop/Scenes/Workshop.unity) 进入 A 的九件联调场景。工程保留了两件两槽的独立技术验证。姓名、规则与面板仍为临时版本。
 
 | 要做什么 | 看哪里 |
 |---|---|
+| 运行九件场景、重建、换接 B/C、查看实测截图 | [A 工程集成与场景联调](docs/A-工程集成与场景联调.md) |
 | 确认六个步骤、九件资产和课程提交要求 | [项目计划书](docs/紫禁营造师-项目计划书.md) |
 | 领取任务、核对交接节点和预制体名字 | [三人分工单](docs/三人分工单.md) |
 | 看实测截图、复跑吸附、连接 AI 工具 | [环境复验](docs/环境复验.md) |
 
-## 第一次运行
+## 运行工坊
+
+1. 在 Unity Hub 添加工程根目录，打开 `Assets/Workshop/Scenes/Workshop.unity`，按 Play，聚焦 Game 窗口。
+2. 用模拟器对准信息牌，按扳机开始。按工单依次放台基、四柱、额枋、斗栱、重檐顶和正脊。需要定位时点“提示”。
+3. 想自动复验时，重新进入 Play，保持开场状态，选择 `Workshop → Integration → Run Three Rounds`。在 Console 检查 `ROUNDS_PASS`。
+4. 更新参照、托盘、成员或规则后，退出 Play，先保存手工修改，再选择 `Workshop → Integration → Generate Workshop`。手摆内容放在 `ManualDecor`，生成器会替换 `GeneratedWorkshop` 内的所有对象。
+
+## 两件环境复验
 
 1. 如果收到压缩包，完整解压。Unity Hub 中添加包含这个文件的工程目录，选择 Unity `6000.7.1f1`。等 Package Manager 还原依赖、编译结束。
 2. 在 Project 窗口双击 `Assets/TechValidation/PlacementProbe.unity`，单独打开这张场景。若只看到模板天空，先确认场景名。
