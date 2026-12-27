@@ -73,3 +73,13 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Project-local tools, handoff archives and editor files
+/.local/
+/Deliverables/PalaceWorkshop-Starter-*.zip
+/.codex/
+/.vs/
+/.idea/
+*.slnx
+.DS_Store
+Thumbs.db

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>紫禁营造师 · 建模图录</title>
+<style>
+:root{--paper:#f7f5ef;--ink:#212a28;--muted:#626960;--line:#dcd9ce;--red:#a13a27;--jade:#20574f;--serif:"Songti SC","Noto Serif CJK SC","STSong","SimSun",serif;--head:76px;--side:238px;--gap:clamp(20px,2.1vw,40px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;border:none;background:none;padding:0}
+a{text-decoration:none}
+button:hover,a:hover{color:var(--red)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--jade);outline-offset:3px}
+svg{flex:none;display:inline-block;vertical-align:middle;width:17px;height:17px;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;fill:none}
+[hidden]{display:none!important}
+.wrap{max-width:1780px;padding:0 clamp(18px,3vw,60px);margin:auto}
+header{border-bottom:1px solid var(--line)}
+header .wrap,.brand,.resources,.title,.actions,.row,.text-link,.copy,.tabset,.toggle{display:flex;align-items:center}
+header .wrap,.title,.row,.toggle{justify-content:space-between}
+header .wrap{min-height:var(--head);gap:12px}
+.brand{gap:15px;white-space:nowrap}
+.brand svg{width:38px;height:38px;stroke:#fff9e8;background:var(--red);border-radius:3px;stroke-width:1.4}
+.brand strong{font:700 23px var(--serif);letter-spacing:.1em}
+.brand span{border-left:1px solid #cac6b9;padding-left:17px;font-size:14px;letter-spacing:.09em;color:var(--muted)}
+.resources{gap:26px;font-size:13px}
+.resources a,.text-link,.copy{display:inline-flex;align-items:center;gap:7px}
+main.wrap{display:grid;grid-template-columns:var(--side) minmax(0,1fr) clamp(320px,24vw,400px);gap:var(--gap);align-items:start}
+aside{position:sticky;top:0;padding:22px 15px 28px 0;border-right:1px solid var(--line);max-height:calc(100vh - var(--head));overflow:auto;scrollbar-width:thin;scrollbar-color:#c9c6bb transparent}
+.toggle{display:none}
+.group{display:flex;align-items:baseline;gap:9px;margin:19px 0 9px 6px;color:var(--muted);font-size:12px;letter-spacing:.14em;font-weight:500}
+.entry{display:flex;gap:10px;align-items:center;width:100%;padding:5px 7px;font-size:14px;border-radius:3px;line-height:1.3}
+.entry+.entry{margin-top:2px}
+.entry img{width:clamp(34px,4.65vh,52px);aspect-ratio:1;object-fit:contain;background:white;border-radius:2px}
+.entry i{font:12px "Consolas",monospace;color:#77796f}
+.entry:hover{background:#eeeae0}
+.entry[aria-current]{color:var(--red);background:#eee3d8;box-shadow:inset 3px 0 var(--red);font-weight:600}
+.entry[aria-current] i{color:inherit}
+.entry.palace{font-weight:600;border:1px solid var(--line)}
+.viewer,.detail{padding:clamp(19px,3vh,38px) 0 32px;min-width:0}
+.title{gap:12px;flex-wrap:wrap;margin:0 0 17px}
+.title>div:first-child{flex:1;min-width:min(100%,220px)}
+.eyebrow{font:12px/1.5 Georgia,serif;color:var(--red);text-transform:uppercase;letter-spacing:.11em;overflow-wrap:anywhere}
+h1{margin:5px 0 0;font:700 clamp(26px,2.25vw,40px)/1.28 var(--serif);letter-spacing:.035em}
+.actions{gap:17px;font-size:13px}
+.actions .save{border:1px solid #bebdb3;padding:7px 12px;border-radius:3px}
+.actions .save:hover{border-color:var(--red)}
+.stage{position:relative;display:flex;justify-content:center;align-items:center;background:white;border:1px solid #e8e5dd}
+.stage a{display:block;width:100%;cursor:zoom-in}
+#image{display:block;width:100%;height:clamp(328px,calc(100vh - 375px),780px);object-fit:contain}
+.angles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(5px,.72vw,13px);margin-top:15px}
+.angles button{color:var(--muted);font-size:13px}
+.angles img{display:block;width:100%;height:clamp(50px,7.7vh,90px);object-fit:contain;background:white;border:1px solid #e3e1d9;border-radius:3px;margin-bottom:5px}
+.angles button:hover img{border-color:#ba8b7a}
+.angles button[aria-pressed="true"]{color:var(--red);font-weight:600}
+.angles button[aria-pressed="true"] img{border:2px solid var(--red)}
+.legend{font-size:13px;color:var(--muted);margin:16px 0 0;line-height:1.65}
+.detail>section{padding:20px 0;border-bottom:1px solid var(--line)}
+.detail>section:first-child{padding-top:0}
+.detail>section:last-child{border:0}
+h2,h3,p{margin:0}
+h2{font:700 19px/1.4 var(--serif);letter-spacing:.035em}
+.minor{font-size:12px;color:var(--muted)}
+.sizes{display:grid;grid-template-columns:repeat(3,1fr);margin-top:13px}
+.sizes div+div{border-left:1px solid var(--line);padding-left:18px}
+.sizes b{display:block;font:25px/1.25 Georgia,serif}
+.sizes span{font-size:12px;color:var(--muted)}
+.note{display:grid;grid-template-columns:max-content 1fr;gap:9px;margin-top:13px;font-size:13px}
+.note strong{color:var(--jade)}
+.note span{white-space:pre-line}
+.link{color:var(--jade);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.explain{margin:10px 0 12px;font-size:13px}
+.path{font-size:13px;color:var(--red)}
+.tabset{font-size:13px;border:1px solid #d3d0c5;border-radius:3px;overflow:hidden}
+.tabset button{padding:3px 10px}
+.tabset button[aria-pressed="true"]{background:#314b45;color:white}
+#prompt{padding:13px 15px;background:#fff;border:1px solid #e3e1d9;border-radius:3px;line-height:1.76;white-space:pre-line;overflow-wrap:anywhere;margin:13px 0;user-select:text}
+.copy{justify-content:center;background:var(--red);color:white;width:100%;padding:10px;font-size:14px;border-radius:3px;letter-spacing:.035em}
+.copy:hover{background:#822f21;color:white}
+.file{font-size:13px;color:var(--muted)}
+.pieces{margin:10px 0}
+.pieces a{display:block;border-top:1px solid var(--line);padding:10px 0}
+.pieces span{font:14px Georgia,serif;color:var(--red);margin-right:12px}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:5;background:#203b33;color:white;padding:10px 21px;border-radius:4px;box-shadow:0 5px 18px #142f2626;width:max-content;max-width:90%}
+dialog{max-width:min(92vw,540px);width:100%;border:0;background:var(--paper);color:var(--ink);padding:24px}
+dialog::backdrop{background:#152b2660}
+textarea{display:block;width:100%;font:inherit;min-height:145px;margin:16px 0;padding:12px}
+@media(min-width:1101px) and (max-height:810px){
+ :root{--head:62px}
+ aside{padding-top:12px}
+ .entry{padding-block:3px}.group{margin-block:11px 6px}
+ .viewer,.detail{padding-top:17px}
+ #image{height:clamp(288px,calc(100vh - 315px),530px)}
+ .detail>section{padding-block:14px}.detail>section:first-child{padding-top:0}
+}
+@media(max-width:1290px){
+ :root{--side:200px;--gap:18px}
+ .wrap{padding-inline:20px}
+ aside{padding-right:10px}.entry{gap:7px;font-size:13px}
+ .title{margin-bottom:13px}.actions{gap:11px}
+}
+@media(max-width:1100px){
+ main.wrap{grid-template-columns:var(--side) minmax(0,1fr);column-gap:25px;row-gap:0}
+ aside{grid-row:1/3;max-height:100vh}
+ .detail{grid-column:2;display:grid;grid-template-columns:1fr 1fr;gap:0 26px;padding-top:15px;border-top:1px solid var(--line)}
+ .detail>section{padding:12px 0;border:0}.detail>section:first-child{padding-top:12px}
+ .detail #textSection{grid-area:1/2/3/3}
+ .viewer{padding-bottom:20px}
+ #image{height:clamp(310px,51vh,600px)}
+ .resources{gap:15px}.resources svg{display:none}
+}
+@media(max-width:800px){
+ :root{--head:60px}
+ header .wrap{padding-block:12px;flex-wrap:wrap}.wrap{padding-inline:16px}
+ .brand{gap:10px}.brand strong{font-size:20px}.brand span{padding-left:10px;font-size:12px}.brand svg{width:31px;height:31px}
+ main.wrap{display:block}
+ aside{position:static;padding:0;border:none;max-height:none;overflow:visible}
+ .toggle{display:flex;width:100%;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--jade)}
+ .toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+ .toggle[aria-expanded="false"]+nav{display:none}
+ #nav{max-height:60vh;overflow:auto;border-bottom:1px solid var(--line);padding:10px 0}
+ .viewer{padding-top:15px}#image{height:clamp(250px,82vw,470px)}
+ .title{gap:8px}.title>div:first-child{min-width:150px}
+ .eyebrow{font-size:10px;letter-spacing:.05em}
+ .angles{margin-top:10px}.angles img{height:clamp(38px,11.5vw,74px)}
+ .angles button{font-size:12px}.legend{font-size:12px;margin-top:10px}
+ .actions{gap:9px;font-size:12px}.actions .save{padding:5px 8px}
+ .actions svg{display:none}
+}
+@media(max-width:600px){
+ .detail{display:block;padding-top:2px}.detail>section{border-bottom:1px solid var(--line);padding:17px 0}
+ .resources{font-size:12px;gap:20px}header .wrap{gap:7px}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none"><defs>
+<symbol id="open" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-10 10m0-9H5v14h14v-5"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="clip" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="1.5"/><path d="M15 5V3H4v13h1"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 10h18M3 15h18M10 4v16"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M5 18c0-1.5.8-2.3 2.5-2.3H19V3H7.5C6 3 5 4 5 5.5V18c0 1.4 1 2.5 2.5 2.5H19V19M9 7h6m-6 4h4"/></symbol>
+</defs></svg>
+<header><div class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 4h32v32H4ZM14 10h12m-10 0c-1 3-4 5-7 4h22c-3 1-6-1-7-4m-12 5v2h16v-2m-14 2c-2 2-4 3-7 2l2 2h22l2-2c-3 1-5 0-7-2M11 24h18m-16 0v6m14-6v6m-9-1v-3h4v3M9 31h22"/></svg>
+    <strong>紫禁营造师</strong><span>分工 B · 建模图录</span>
+  </div>
+  <nav class="resources" aria-label="配套文件">
+    <a href="placement.csv" download><svg><use href="#grid"/></svg>摆放坐标</a>
+    <a href="sources.csv" download><svg><use href="#grid"/></svg>素材来源</a>
+    <a href="README.md" target="_blank" rel="noopener"><svg><use href="#book"/></svg>使用说明</a>
+  </nav>
+</div></header>
+<main class="wrap">
+  <aside>
+    <button id="toggle" class="toggle" aria-expanded="false" aria-controls="nav"><span>切换模型</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+    <nav id="nav" aria-label="模型目录"></nav>
+  </aside>
+  <article class="viewer">
+    <div class="title">
+      <div><div class="eyebrow" id="subtitle"></div><h1 id="name"></h1></div>
+      <div class="actions">
+        <a class="text-link" id="original" target="_blank" rel="noopener"><svg><use href="#open"/></svg>原图</a>
+        <a class="text-link save" id="save" download><svg><use href="#down"/></svg>保存此图</a>
+      </div>
+    </div>
+    <div class="stage"><a id="enlarge" target="_blank" rel="noopener" title="在新标签页查看原图"><img id="image" alt=""></a></div>
+    <div class="angles" id="angles" role="group" aria-label="切换视角"></div>
+    <p class="legend" id="legend"></p>
+  </article>
+  <div class="detail">
+    <section id="spec">
+      <div class="row"><h2>建议尺寸</h2><span class="minor">毫米 · mm</span></div>
+      <div class="sizes"><div><b id="w"></b><span>宽 X</span></div><div><b id="h"></b><span>高 Y</span></div><div><b id="d"></b><span>深 Z</span></div></div>
+      <p class="note"><strong>摆放</strong><span id="usage"></span></p>
+      <p class="note"><strong>核对</strong><span id="check"></span></p>
+    </section>
+    <section id="upload">
+      <div class="row"><h2>Tripo 传图</h2><a href="https://www.tripo3d.ai/product-doc/studio/model-generation/multi-view-to-3d" target="_blank" rel="noopener noreferrer" class="link">官方说明 ↗</a></div>
+      <p id="suggest" class="explain"></p>
+      <button class="text-link path" id="path"><svg><use href="#clip"/></svg><span></span></button>
+    </section>
+    <section id="textSection">
+      <div class="row">
+        <h2>文生 3D 提示词</h2>
+        <div class="tabset" role="group" aria-label="提示词语言"><button id="cn">中文</button><button id="en">EN</button></div>
+      </div>
+      <p id="prompt"></p>
+      <button class="copy" id="copy"><svg><use href="#clip"/></svg>复制提示词</button>
+      <div class="row" style="margin-top:9px"><span class="minor">多视图模式不支持文本输入</span><a id="txt" download class="file text-link"><svg><use href="#down"/></svg>TXT</a></div>
+    </section>
+    <section id="assembly" hidden>
+      <h2>六步拼装 · 共九件</h2>
+      <p class="explain">用同一根朱柱复制出四个实例，其他各一件。按下列顺序查看分件。</p>
+      <nav class="pieces" id="steps" aria-label="拼装顺序"></nav>
+      <p class="explain">四根柱子可以互换。重檐顶安装后应保留脊座，最后放上整条正脊与两端正吻。</p>
+      <a class="link" href="placement.csv" download>下载摆放坐标表</a>
+      <p class="explain">核对九件起始位置</p>
+      <a class="link" href="reference/Rack_Left.png" target="_blank" rel="noopener">左架摆放</a>　<a class="link" href="reference/Rack_Right.png" target="_blank" rel="noopener">右架摆放</a>
+      <p class="explain"><a class="link" href="Overview.png" target="_blank" rel="noopener">全部模型总览</a>　<a class="link" href="reference/Concept.png" target="_blank" rel="noopener">小院配色参考</a></p>
+    </section>
+  </div>
+</main>
+<div id="toast" hidden role="status"></div>
+<dialog id="manual"><form method="dialog">
+  <h2>请手动复制选中的内容</h2>
+  <textarea readonly aria-label="待复制内容"></textarea>
+  <button class="copy">关闭</button>
+</form></dialog>
+<script>
+(function catalog(items) {
+  const get = id => document.getElementById(id);
+  const text = (id, value) => { get(id).textContent = value; };
+  const palace = { id:'Palace', name:'整殿参照', en:'Palace · Assembly' };
+  const views = [
+    ['Single','斜视','Single.png'], ['Front','正视','Multi/Front.png'],
+    ['Left','左视','Multi/Left.png'], ['Back','背视','Multi/Back.png'],
+    ['Right','右视','Multi/Right.png'], ['Top','俯视','Top.png'], ['Sheet','三视图','Sheet.png']
+  ];
+  const all = [palace, ...items];
+  const num = item => item.id.split('_')[0];
+  const base = item => 'models/' + item.id + '/';
+  const modelViews = item => item === palace
+    ? [['Single','斜视','reference/Palace.png'],['Sheet','三视图','reference/Palace_Sheet.png']]
+    : views.map(([key,name,file]) => [key,name,base(item) + file]);
+  let current, language = 'en', timer;
+  const nav = get('nav');
+  for (const item of all) {
+    if (item === items[0] || item === items[6]) {
+      const group = document.createElement('h2');
+      group.className = 'group';
+      group.textContent = item === items[0] ? '殿宇拼装 · 6 种' : '小院陈设 · 7 种';
+      nav.append(group);
+    }
+    const a = document.createElement('a');
+    a.className = 'entry';
+    a.href = '#' + item.id;
+    a.dataset.id = item.id;
+    const img = new Image();
+    img.src = modelViews(item)[0][2];
+    img.alt = '';
+    a.append(img);
+    if (item !== palace) {
+      const i = document.createElement('i');
+      i.textContent = num(item);
+      a.append(i);
+    } else a.classList.add('palace');
+    a.append(document.createTextNode(item.name));
+    nav.append(a);
+  }
+  for (const [i, item] of items.slice(0,6).entries()) {
+    const a = document.createElement('a');
+    a.href = '#' + item.id;
+    const n = document.createElement('span');
+    n.textContent = num(item);
+    a.append(n, item.name + (i === 1 ? ' × 4' : ''));
+    get('steps').append(a);
+  }
+
+  function changeLanguage(lang) {
+    language = lang;
+    const cn = lang === 'cn';
+    get('cn').setAttribute('aria-pressed', String(cn));
+    get('en').setAttribute('aria-pressed', String(!cn));
+    get('prompt').lang = cn ? 'zh-CN' : 'en';
+    text('prompt', cn ? current.cn : current.prompt);
+    get('txt').href = base(current) + lang.toUpperCase() + '.txt';
+    get('txt').download = current.id + '_' + lang.toUpperCase() + '.txt';
+  }
+  function render() {
+    const [id,key] = location.hash.slice(1).split('/');
+    const item = all.find(x => x.id === id) || items[4];
+    const ref = item === palace;
+    const angles = modelViews(item);
+    const [selected, caption, src] = angles.find(v => v[0] === key) || angles[0];
+    if (current !== item) {
+      current = item;
+      document.title = item.name + ' · 紫禁营造师';
+      text('subtitle', (ref ? '' : num(item) + '  /  ') + item.en);
+      text('name', item.name);
+      get('toggle').querySelector('span').textContent = '切换模型　·　' + item.name;
+      nav.querySelectorAll('a').forEach(a => {
+        if (a.dataset.id === item.id) a.setAttribute('aria-current','page');
+        else a.removeAttribute('aria-current');
+      });
+      get('angles').replaceChildren();
+      for (const [title, label, file] of angles) {
+        const button = document.createElement('button');
+        const img = new Image();
+        img.src = file;
+        img.alt = '';
+        button.dataset.view = title;
+        button.title = file;
+        button.append(img,label);
+        button.onclick = () => { location.hash = item.id + '/' + title; };
+        get('angles').append(button);
+      }
+      for (const section of ['spec','upload','textSection']) get(section).hidden = ref;
+      get('assembly').hidden = !ref;
+      if (!ref) {
+        ['w','h','d'].forEach((name,i) => text(name,item.size[i]));
+        text('usage',item.usage);
+        text('check',item.check);
+        const single = item.mode === 'single';
+        text('suggest', single ? '建议先用单图模式上传 Single.png，斜视能同时展现顶部和侧面。' :
+          '建议使用 Multi-view。将 Multi 目录内的 Front、Left、Back、Right 分别放到正、左、背、右槽。');
+        get('path').querySelector('span').textContent = single ? '复制单图路径' : '复制多视图目录路径';
+        changeLanguage(language);
+      }
+    }
+    get('angles').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.view === selected)));
+    get('image').src = src;
+    get('image').alt = item.name + ' · ' + caption;
+    for (const id of ['original','enlarge','save']) get(id).href = src;
+    get('save').download = item.id + '_' + selected + '.png';
+    text('legend', ref ? '整殿供核对装配比例。请分别生成六种构件，保留九个独立拼装件。' :
+      '斜视供单图生成。多视图只传同一件的正、左、背、右图。俯视与三视图仅供校核。');
+  }
+  function report(message) {
+    clearTimeout(timer);
+    text('toast',message);
+    get('toast').hidden = false;
+    timer = setTimeout(() => { get('toast').hidden = true; },2400);
+  }
+  async function copy(value, message) {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      const temp = document.createElement('textarea');
+      temp.value = value;
+      temp.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.append(temp);
+      temp.select();
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch { /* Manual selection below. */ }
+      temp.remove();
+      if (!copied) {
+        const box = get('manual'), area = box.querySelector('textarea');
+        area.value = value;
+        box.showModal();
+        area.select();
+        return;
+      }
+    }
+    report(message);
+  }
+  get('copy').onclick = () => copy(get('prompt').textContent, '已复制' + (language === 'cn' ? '中文' : '英文') + '提示词');
+  get('path').onclick = () => {
+    const url = new URL(base(current) + (current.mode === 'single' ? 'Single.png' : 'Multi/'), location.href);
+    let path = url.href;
+    if (url.protocol === 'file:') {
+      path = decodeURIComponent(url.pathname);
+      if (url.host) path = '//' + url.host + path;
+      if (/^\/[a-z]:\//i.test(path) || url.host) path = path.replace(/^\/(?=[a-z]:)/i,'').replaceAll('/','\\');
+    }
+    copy(path, '路径已复制，可粘贴到文件选择框');
+  };
+  const toggle = get('toggle');
+  toggle.onclick = () => toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+  nav.onclick = e => { if (e.target.closest('a')) toggle.setAttribute('aria-expanded','false'); };
+  get('cn').onclick = () => changeLanguage('cn');
+  get('en').onclick = () => changeLanguage('en');
+  addEventListener('hashchange', () => {
+    const previous = current;
+    render();
+    if (previous !== current) window.scrollTo(0,0);
+  });
+  render();
+})([{"id":"01_Base","name":"石台基","en":"Stepped stone base","size":[524,44,364],"mode":"single","usage":"Base_01 置于左架前层，台阶朝向玩家。","check":"四个圆心形成 380 × 228 mm 矩形，定位纹与台面齐平。","cn":"单件明清宫殿积木台基，宽524、高44、深364毫米。温白细粒石材，扁平长方形，分层收腰，浅浮雕矩形侧板，连续上下压边。正面中央一段四级石阶，两侧斜坡边石，背面平直。顶面平整，四角各有一个齐平同心圆定位纹。底面平整，所有台阶连为一体。不要栏杆、柱子、房屋或文字。","prompt":"One miniature Chinese imperial palace plinth, 524 wide by 44 high by 364 deep in mm. Low warm ivory stone rectangle with a stepped waist, shallow inset panels and beveled cornices. Four centered front steps with sloping side curbs, straight back. Four flush circular inlays mark column positions on the level deck. Flat bottom. One solid game prop without rails, columns, building or text."},{"id":"02_Pillar","name":"朱柱与柱础","en":"Vermilion column","size":[54,132,54],"mode":"multi","usage":"Pillar_01 至 Pillar_04 共用一份网格，放左架后层。","check":"柱础直径 54 mm，柱顶水平。四根的枢轴和缩放完全一致。","cn":"只做一根独立的中式宫殿朱漆圆柱，连同柱础高132毫米，底座直径54毫米。短圆形象牙白石柱础，莲瓣形浅浮雕，柱身光滑朱红，上端略收。细金箍，柱头为青蓝色窄圈，金边菱纹，顶部平整。上下同轴，底面平整。做成一个整体，不要柱群、梁、斗栱、台阶或文字。","prompt":"One upright Chinese palace column, 132 mm tall including a 54 mm diameter stone foot. Ivory circular plinth with a shallow petal collar, glossy vermilion round shaft tapering slightly upward, narrow brass rings, a deep blue collar with gold lozenges, flat jade cap. Flat coaxial ends, one connected game piece. No duplicate columns, beams, brackets, stairs or text."},{"id":"03_Frame","name":"额枋框","en":"Painted beam frame","size":[438,30,286],"mode":"single","usage":"Frame_01 整框一次放下，四角坐在四个柱头上。","check":"两长两短围合，中心必须上下贯通。梁轴距 380 × 228 mm。","cn":"一个平放的宫殿额枋长方形空心框，约宽438、高30、深286毫米。两长两短共四根矩形截面横梁首尾闭合，四角齐平，中央大孔完全贯通，上下无底板。外侧石青底、青绿菱形与金色细卷纹，顶面青绿，底沿暗朱色。上下接触面水平，四梁一体，不含立柱、斗栱、屋顶、文字。","prompt":"One flat rectangular ring of four painted Chinese palace beams, 438 W × 30 H × 286 D mm. Two long beams and two short ones joined flush at right angles. Large open center all the way through, no floor. Cobalt fascias with jade lozenges and fine gilded scroll lines, teal top and dark red lower trim. Level bearing faces. A single rigid game piece, no posts, brackets, roof or lettering."},{"id":"04_Bracket","name":"斗栱层","en":"Tiered dougong","size":[507,48,355],"mode":"single","usage":"Bracket_01 作为完整一层摆在右架后层。","check":"长边五攒，短边三攒，含角位。中心通空，若外挑层次不清再试多视图。","cn":"单件明清风格斗栱层，约宽507、高48、深355毫米。水平矩形环，中间上下通空。沿两条长边各五组、短边各三组含转角，三层青绿弓形栱臂和蓝色方斗咬合，由下至上逐层加宽外挑。少量描金端头，细而连续的上下框连接全部支承。整体是一个坚固的游戏积木，不要独立散件、墙、朱柱、瓦顶或文字。","prompt":"A single rectangular open ring of Chinese dougong brackets, 507 W × 48 H × 355 D mm. Five clusters per long face, three per short face including corners. Three tiers of interlocking jade stepped arms and blue blocks project farther out at each level. Small gilded ends, level continuous rims connecting all clusters, open through the middle. One rigid game part. No loose blocks, walls, pillars, tiles or text."},{"id":"05_Roof","name":"黄瓦重檐顶","en":"Double-eaved hip roof","size":[600,106,420],"mode":"multi","usage":"Roof_01 放右架前层。上檐与下檐作为一件。","check":"顶部保留 284 × 24 mm 平台。正脊和正吻单独生成，检查两层瓦檐清晰可分。","cn":"独立的明清宫殿重檐庑殿顶积木，宽600、高106、深420毫米。上下恰好两层四坡黄琉璃瓦檐，下檐宽，上檐小，檐角微翘，瓦垄沿坡面整齐排列，四条斜向垂脊清晰。两檐之间一圈低矮青绿木带，底面平稳。最高处只留狭长水平安装面。不要正脊、正吻、走兽、柱墙或底座。双檐连成单件。","prompt":"One Chinese imperial double-eaved hip roof, 600 W × 106 H × 420 D mm. Exactly two joined tiers of golden glazed tile slopes, broad lower skirt, smaller upper hip roof. Gently upswept corners, regular rounded tile ribs, diagonal hip rolls, a low teal band between eaves. Flat underside support. Leave a narrow flat horizontal mounting strip along the summit. No crest bar, finials, animals, walls, pillars or plinth."},{"id":"06_Ridge","name":"正脊与双吻","en":"Ridge and chiwen","size":[292,40,25],"mode":"single","usage":"Ridge_01 是最后一件，水平放在右架后层。","check":"两端正吻相向，底座长 280、最宽 22 mm。正吻可悬出两端。","cn":"单个宫殿屋脊积木，约宽292、高40、深25毫米。细长笔直的金黄琉璃正脊，水平平底，顶部长圆筒形脊瓦带少量分节。两端各一只镜像正吻，龙首朝内咬住正脊，短尾向上回卷，侧面有清楚眼睛与金色卷纹浮雕。正吻与脊条牢固连接成一个部件。不要斜坡屋面、其他走兽、支架或文字。","prompt":"One long straight golden glazed roof crest, 292 W × 40 H × 25 D mm. Slender horizontal bar, flat sole, rounded segmented cap. Exactly two mirrored Chinese chiwen at the ends, dragon heads facing inward biting the bar, swept curling tails, carved eyes and gold scroll relief. Both ornaments integral with the bar. One solid collectible part. No sloping roof, extra animals, stand or letters."},{"id":"07_Paving","name":"青石铺地","en":"Courtyard paving","size":[1200,70,800],"mode":"single","usage":"沿 X 每 1.2 m、Z 每 0.8 m 平铺。地表齐平。","check":"边界必须笔直，缝隙表现尽量用贴图。传送区域由 A 设置。","cn":"一个可无缝拼接的矩形中式庭院青石铺地模块，宽1200、高70、深800毫米。薄整板，四排长方石板错缝平铺，石材低饱和蓝灰色，哑光细颗粒，接缝窄浅，边缘小倒角。顶面水平，四侧竖直、外边笔直、底部封闭。所有砖连在同一底板上。不要植物、砂土、围墙、路标或文字。","prompt":"One tileable Chinese courtyard paving module, 1200 W × 70 H × 800 D mm. Thin rectangular slab with four staggered courses of blue-gray dressed flagstones, subtle tonal variation, matte fine grain and shallow narrow seams. Flush walking surface, straight vertical boundaries, solid flat underside. One connected low-relief game asset. No grass, soil, wall, markings or text."},{"id":"08_Wall","name":"黄瓦红墙","en":"Capped courtyard wall","size":[2000,2400,542],"mode":"multi","usage":"沿 X 每 2 m 复用一段。转角处检查压顶是否相交。","check":"两端平切，瓦垄等距，底脚落地。不要把宫灯烘到墙上。","cn":"单段可横向重复的中式宫墙，宽2000、高2400、含出檐深542毫米。规整直墙，下部青灰石砖勒脚和浅石压边，中部大块素朱红抹灰，上部深木线脚，顶部为窄双坡黄琉璃筒瓦压顶，正背两面出檐一致。两端平切，左右连续可拼。不要门窗、转角柱、灯笼、文字、景物或地面。","prompt":"One straight modular Chinese palace courtyard wall section, 2000 W × 2400 H × 542 D mm overall. Blue-gray masonry base and pale coping, wide plain vermilion plaster field, dark wood trim and narrow dual-pitch golden glazed barrel tile cap. Identical front and rear eaves. Flush vertical ends for side-by-side repetition. No gate, windows, posts, lanterns, text or ground."},{"id":"09_Workbench","name":"营造工作台","en":"Joinery workbench","size":[1480,800,800],"mode":"multi","usage":"台面中心作为拼装原点，长边面向玩家。","check":"高 800 mm，台面无凸起。完成品最高点距地约 1.2 m。","cn":"一张独立明式木作营造案，宽1480、高800、深800毫米。厚实平整的暖棕色硬木长方桌面，沿边细金线和深色嵌线，四条粗直方腿，短边低横撑，桌面下对称阶梯云纹角牙，桌腿有细铜足箍。简洁半写实游戏道具，桌面完全空净，无抽屉、工具、建筑、椅子或字样。","prompt":"One freestanding Chinese hardwood workbench, 1480 W × 800 H × 800 D mm. Thick level rectangular top with flush fine gold and dark inlay near the rim. Warm chestnut wood, four straight square legs, side stretchers, symmetrical stepped cloud corner braces, subtle brass foot cuffs. Clear open front and completely empty top. No drawers, tools, models, chairs or text."},{"id":"10_Rack","name":"双层陈列架","en":"Stepped parts rack","size":[1300,1000,920],"mode":"multi","usage":"复用两座。左架放台基与四柱，右架放其余四件。","check":"前后承托面高 710 和 925 mm。前层净深 442 mm，屋顶前后各余 11 mm。","cn":"一个独立双层阶梯式古建积木陈列架，宽1300、高1000、深920毫米。深棕木框、六条直腿、横撑、阶梯形角牙和少量铜色收边。前低后高恰好两层水平长托盘，两层前后错开，上方无遮挡，托面分别高710与925毫米，铺深青绿色毡，窄浅木挡边。托架连为一件。空架，无格挡、物品、积木、门、抽屉和字样。","prompt":"One two-level stepped parts rack, 1300 W × 1000 H × 920 D mm. Dark Chinese hardwood frame on six legs, crossbars, carved angle braces and brass trim. Exactly two long empty trays like broad stairs, low front at 710 mm, high rear at 925 mm. Both open upward, dark teal felt beds with thin low wooden lips. One joined game prop. No stacked overhang, dividers, objects, doors or text."},{"id":"11_Lantern","name":"六角宫灯","en":"Hexagonal palace lantern","size":[328,728,284],"mode":"multi","usage":"复制悬挂在小院中，挂点在顶部提环内。","check":"单只，六面封闭，流苏做成一束。亮度与光源在 Unity 中调。","cn":"一盏竖直悬挂的六角宫灯，宽328、高728、深284毫米。六面朱红绢纱，深色木立棱，上下窄回纹带、金边和金色菱花浅饰。上方六角木盖与单个黄铜提环，下方一枚红珠和一束下垂红流苏，流苏合成简洁锥形。所有部分相连，灯体不透明，柔和底色。无墙架、吊链、发光光晕、字样或背景。","prompt":"One vertical hexagonal palace lantern, 328 W × 728 H × 284 D mm. Six scarlet silk panels, dark wooden ribs, meander bands, gold trim and a small gilded diamond rosette per panel. Hexagonal cap with one brass hanging ring. One red bead and a single compact tapered red tassel beneath. Opaque connected stylized game prop, no glow, wall bracket, chain, lettering or backdrop."},{"id":"12_Sign","name":"开场信息牌","en":"Blank welcome board","size":[1380,1742,430],"mode":"multi","usage":"牌面朝 −Z。标题、组员姓名和操作文字由 C 动态叠加。","check":"留白区约 1116 × 816 mm，保持平直无字。两只石脚接地。","cn":"一座落地式中式信息牌，宽1380、高1742、深430毫米。双深棕木立柱各落在一只灰白石脚上，下方一根横撑。横向矩形牌面，中央大块平整纯净的米白绢纸留白，深青内框、木色外框、细金边、四角菱形铜饰，顶部平直木压梁。背面木板有竖向加固条。单体无文字，无标志、插图、按钮、瓦檐或环境。","prompt":"One freestanding Chinese welcome sign, 1380 W × 1742 H × 430 D mm. Two dark wooden posts on paired stone feet with a crossbar. Landscape panel with a large completely blank flat ivory face, teal inset border, brown wood frame, brass diamond corner studs and straight cap rail. Vertical battens on the reverse. One prop with no writing, logos, artwork, buttons, roof or scenery."},{"id":"13_Stand","name":"成品观赏台","en":"Display pedestal","size":[920,760,760],"mode":"multi","usage":"位于北侧，顶面放九件复用而成的纯视觉参照。","check":"深青台面保持空净，检查四个切角均未侵入台基占地。","cn":"一个独立的宫廷模型观赏台，宽920、高760、深760毫米。敦实长方台体，四角等距切角，分层灰白石脚，深棕木身，四面深青色镶板与金色菱花纹，细黄铜腰线。台面微出挑，平整深青色毡面，完全空白。适度倒角，克制的游戏道具风格。无模型、玻璃罩、展品、铭牌、灯具或文字。","prompt":"One empty Chinese museum display pedestal, 920 W × 760 H × 760 D mm. Solid rectangular body with four evenly clipped corners. Stepped light stone foot, dark wood sides, deep teal inset panels with gilded diamond rosettes and slim brass bands. Slightly projecting level top covered in plain teal felt. Beveled stylized game asset. No model, glass case, exhibit, plaque, lighting or lettering."}]);
+</script>
+</body></html>
