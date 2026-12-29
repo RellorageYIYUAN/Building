@@ -1,0 +1,86 @@
+﻿=== A-R2-Final ===
+[Workshop] PREFLIGHT_PASS duplicate, scale, missing ID rejected.
+[Workshop] AssemblyRoot: B, TrayRoot: B
+[Workshop] Saved Assets/Workshop/Scenes/Workshop.unity, 9 pieces, 9 sockets, provider Workshop.Assembly.
+[Workshop] AssemblyRoot: B, TrayRoot: B
+[Workshop] Saved Assets/Workshop/Scenes/Workshop.unity, 9 pieces, 9 sockets, provider Workshop.Assembly.
+[Workshop] RELOAD_PASS 9 pieces, 9 slots, persistent UI and player.
+[Workshop] MOUSE_PASS right controller, Start/Hint/Recall/Reset clicked once each.
+[Workshop] SIGN_PASS actual Start button via simulated left trigger.
+[Workshop] INPUT_PASS HMD=1 controllers=2 grips=2 turn=45 teleports=1
+[Workshop] ROUNDS_PASS rounds=3 placements=27 completed=3 resets=4 poseTolerance=3mm
+=== A-R2-Ray ===
+[R2] SAVED_SCENE_PASS opened and validated Workshop from disk.
+[Workshop] MOUSE_PASS right controller, Start/Hint/Recall/Reset clicked once each.
+[Workshop] SIGN_PASS actual Start button via simulated left trigger.
+[Workshop] INPUT_PASS HMD=1 controllers=2 grips=2 turn=45 teleports=1
+[Workshop] ROUNDS_PASS rounds=3 placements=27 completed=3 resets=4 poseTolerance=3mm
+[R2] SAMPLE Court frames=45 medianMs=0.64 p95Ms=1.64 modelTriangles=133492
+[R2] SLIDER_PASS R2Panel left trigger, TimeSlider=0.90.
+[R2] BUTTON_PASS timeNoon
+[R2] BUTTON_PASS openingCodex
+[R2] BUTTON_PASS codexCells
+[R2] BUTTON_PASS codexDetailBack
+[R2] BUTTON_PASS codexBack
+[R2] SLIDER_PASS R2Panel left trigger, StudySlider=0.90.
+[R2] MOUSE_PICK_PASS Bracket_01
+[R2] BUTTON_PASS studyExit
+[R2] BUTTON_PASS openingCompare
+[R2] SAMPLE Compare frames=45 medianMs=0.64 p95Ms=1.71 modelTriangles=259380
+[R2] MOUSE_PICK_PASS Pillar_02
+[R2] MOUSE_PICK_PASS Base_01
+[R2] MOUSE_PICK_PASS Ridge_01
+[R2] BUTTON_PASS compareExit
+[R2] DESK_PASS study=10 compare=3 night/noon restored.
+[R2] BUTTON_PASS resultEnterHall
+[R2] PAD_PASS Inside locked=True
+[R2] PAD_PASS Pillars locked=True
+[R2] PAD_PASS Eaves locked=True
+[R2] GRIP_PASS Left HandleAnchor angle=36.00
+[R2] GRIP_PASS Right PushAnchor angle=95.00
+[R2] GATE_PASS left/right contact, release, re-grip, 65/60/55/95 degrees, failure/retry.
+[R2] PAD_PASS Inside locked=False
+[R2] SAMPLE Hall frames=45 medianMs=0.83 p95Ms=1.45 modelTriangles=133492
+[R2] BUTTON_PASS hallClaim
+[R2] INSPECTION_RAY_PASS Pillar_01
+[R2] INSPECTION_RAY_PASS Bracket_01
+[R2] INSPECTION_RAY_PASS Roof_01
+[R2] BUTTON_PASS repairFrame
+[R2] BUTTON_PASS repairBracket
+[R2] PAD_PASS Pillars locked=False
+[R2] PAD_PASS Eaves locked=False
+[R2] BUTTON_PASS hallReturn
+[R2] BUTTON_PASS resultMore
+[R2] BUTTON_PASS moreRace
+[R2] BUTTON_PASS raceConfirmStart
+[R2] BUTTON_PASS racePreviewCancel
+[R2] BUTTON_PASS openingRace
+[R2] BUTTON_PASS raceConfirmStart
+[R2] BUTTON_PASS raceToWorkshop
+[R2] WORLD_PASS ordinary=9 race=9 visits=1 landings=3 failures=1 resets=3 inspection=3.
+[R2] Recorded 305 frames at 24 fps to Logs/Workshop-R2.mp4.
+=== A-R2-RayTest ===
+[R2] SANDBOX_PASS generated and reopened R2WorldTest.
+[Workshop] MOUSE_PASS right controller, Start/Hint/Recall/Reset clicked once each.
+[Workshop] SIGN_PASS actual Start button via simulated left trigger.
+[Workshop] INPUT_PASS HMD=1 controllers=2 grips=2 turn=45 teleports=1
+[R2] SAMPLE Court frames=45 medianMs=0.67 p95Ms=1.16 modelTriangles=133492
+[R2] SLIDER_PASS sandbox left trigger, Separation=0.90.
+[R2] MOUSE_PICK_PASS Bracket_01
+[R2] SAMPLE Compare frames=45 medianMs=0.59 p95Ms=1.26 modelTriangles=259380
+[R2] MOUSE_PICK_PASS Pillar_02
+[R2] DESK_PASS study=10 compare=3 night/noon restored.
+[R2] PAD_PASS Inside locked=True
+[R2] PAD_PASS Pillars locked=True
+[R2] PAD_PASS Eaves locked=True
+[R2] GRIP_PASS Left HandleAnchor angle=36.00
+[R2] GRIP_PASS Right PushAnchor angle=95.00
+[R2] GATE_PASS left/right contact, release, re-grip, 65/60/55/95 degrees, failure/retry.
+[R2] PAD_PASS Inside locked=False
+[R2] SAMPLE Hall frames=45 medianMs=0.91 p95Ms=1.35 modelTriangles=133492
+[R2] INSPECTION_RAY_PASS Pillar_01
+[R2] INSPECTION_RAY_PASS Bracket_01
+[R2] INSPECTION_RAY_PASS Roof_01
+[R2] PAD_PASS Pillars locked=False
+[R2] PAD_PASS Eaves locked=False
+[R2] WORLD_PASS ordinary=9 race=9 visits=1 landings=3 failures=1 resets=3 inspection=3.

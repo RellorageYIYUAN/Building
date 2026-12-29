@@ -2,7 +2,7 @@
 
 本页对应[三人分工单](三人分工单.md)。Unity 6000.7.1f1，URP 17.7.0，XRI 3.7.0。入口是 [Workshop.unity](../Assets/Workshop/Scenes/Workshop.unity)，已列为首个启用的构建场景。两件测试留在原来的 [PlacementProbe](环境复验.md)。
 
-本次保存的场景使用 B 的 [PalaceReference](../Assets/Workshop/Prefabs/Art/PalaceReference.prefab)、[TrayRoot](../Assets/Workshop/Prefabs/Art/TrayRoot.prefab) 和全部 13 类视觉件。同步给组员时请一并带上 `Assets/Workshop/Art/Parametric/`、`Assets/Workshop/Prefabs/Art/` 及其 `.meta`。缺少这些资源的副本需要重新生成，才会改用白模。C 的规则、工单和姓名仍用临时版本。
+本次保存的场景使用 B 的 [PalaceReference](../Assets/Workshop/Prefabs/Art/PalaceReference.prefab)、[TrayRoot](../Assets/Workshop/Prefabs/Art/TrayRoot.prefab) 和全部 13 类视觉件。同步给组员时请一并带上 `Assets/Workshop/Art/Parametric/`、`Assets/Workshop/Prefabs/Art/` 及其 `.meta`。缺少这些资源的副本需要重新生成，才会改用白模。主场景已接入 C 的首轮规则和三态界面。
 
 ## 开始一轮
 
@@ -22,9 +22,9 @@
 
 | 开场与左右取件区 | 正脊落位后 |
 |---|---|
-| ![开场](Workshop-Opening.png) | ![完成](Workshop-Result.png) |
+| ![开场](../Deliverables/Report/Evidence/Opening.png) | ![完成](../Deliverables/Report/Evidence/Result.png) |
 
-[成品近景](Workshop-Finished.png)和上图均由批处理 Play Mode 内的临时相机拍摄。用时来自自动测试，不能作为玩家体验时长或成片。临时面板使用系统中文字体，三名成员显示待填。录屏前在 `WorkshopUI → WorkshopSetup` 填写实际姓名并重新生成。
+[开场牌](../Deliverables/Report/Evidence/Welcome.png)、[成品近景](../Deliverables/Report/Evidence/Finished.png)和上图来自 C 的集成副本。图中用时来自自动测试，不能作为玩家体验时长。主场景未署名时显示“六步拼成一座殿宇”。录屏前在 `WorkshopUI → WorkshopSetup` 填写实际姓名，保存后重新生成。
 
 ## A 维护的边界
 
@@ -48,17 +48,23 @@
 
 ## C 交接
 
-当前临时组件仅在 `Assets/Workshop/XR/Preview/`，命名空间 `Workshop.Integration.Preview`。C 按[接口任务单](C-拼装逻辑与UI接口任务单.md)交付 `Workshop.Assembly`，不需要覆盖或重命名预览脚本。
+**新增验收项**　接入 C 后按[六阶段古建知识工单](增量任务-古建知识工单.md)逐步核对题面、提示高亮和成功卡，重点检查四柱只出一张讲解卡、第六张讲解卡与结算同屏。下方既有三轮测试结果不含这项界面验收。
 
-1. C 交枚举、四个同名组件、`Assets/Workshop/Prefabs/BuildSystem.prefab` 和 `Assets/Workshop/Prefabs/UI/WorkshopUI.prefab`。两个预制体根分别挂 BuildManager 和 WorkshopUI。组件的 Configure 应写入可序列化字段。
-2. 在 Player Settings 的 Scripting Define Symbols 增加 `WORKSHOP_USE_C`，等编译结束，先执行生成菜单再进 Play。切换时保留并停用 PreviewUI，复用 C 的界面实例。四处强类型 Configure 均在 [WorkshopGenerator.cs](../Assets/Workshop/Editor/WorkshopGenerator.cs)，签名变动会直接报编译错误。
+**首轮接入已完成。** Standalone 使用 `WORKSHOP_USE_C`。生成器日志应包含 `provider Workshop.Assembly`。保存重开后核对过九件九槽、唯一总控、正式面板、相机、音效和一个 EventSystem，缺失脚本数为零。保留 `Assets/Workshop/XR/Preview/` 源码，场景里的 `PreviewUI` 已停用。切换到其他构建目标时先检查该目标的脚本定义，避免总控类型与场景不一致。
+
+**第二轮前的复验结论**　2026-12-28，C 的 `682e704` 可以作为拼装与 XR 联调基线。主编辑器和读取同一份已保存场景的批处理各跑完三轮。另在副本中用模拟右手点击重玩，确认只重置和重新开始各一次。主编辑器末轮重置后，两手均无选中物，也未处于手动交互模式。
+
+**第二轮复验**　六题、文字提示和成功卡已接入。柱件 04 放进槽 01 后，提示应同时点亮空槽 02、03、04 和未安装的柱件 01、02、03。当前缺少积木本体高亮。另需复验传送受理后至落地或失败前，重玩操作不会清空 9/9 进度。详见[验收记录](第二轮/C-第二轮验收记录-20261229.md)和[主场景复验方法](../Deliverables/Report/Evidence/Round2-A/README.md)。
+
+1. [规则预制体](../Assets/Workshop/Prefabs/BuildSystem.prefab)和[界面预制体](../Assets/Workshop/Prefabs/UI/WorkshopUI.prefab)分别挂 BuildManager 和 WorkshopUI。独立场景 [RulesTest](../Assets/Workshop/Scenes/RulesTest.unity) 供 C 单测，主场景保留 A 的玩家及成品灯。
+2. [WorkshopGenerator.cs](../Assets/Workshop/Editor/WorkshopGenerator.cs) 通过四处强类型 Configure 写入引用。主场景重建时复用界面实例，重新绑定总控。编辑器编译结束后再进入 Play，播放中若脚本重载，先退出再从开场复验。
 3. 检查两个数组各九个、相机与成员信息、槽的独立 Hint 和积木的 home。保存重开再测。手和积木使用 Default，传送单独使用 Teleport（31）。C 的选择过滤器控制阶段和锁定。
 4. 只有 C 的 BuildSocket 监听落位并计分。A 的 [WorkshopAssembly](../Assets/Workshop/XR/WorkshopAssembly.cs) 订阅 Completed 和 ResetPerformed 开关灯。重置时先释放手和槽，需同步刷新抓取目标、Transform 与刚体，避免 XRI 在后续更新中写回旧姿态。
 5. 世界空间 Canvas 保留 `TrackedDeviceGraphicRaycaster` 并指定 XR 主相机。编辑器模拟器启用 Point and Click 时，`WorkshopSetup` 在 Start 为其补齐 `GraphicRaycaster`，让鼠标能区分 UI 和可抓件。无需另建 EventSystem 或为左键重复注册按钮回调。
 
 ## 复验与范围
 
-2026-12-28 在 Windows 编辑器批处理复验。若只测三轮，重新进入 Play 后保持开场，执行 `Workshop → Integration → Run Three Rounds`，查看 Console。测试会移动物体和操作 UI，退出 Play 后还原。完整检查应关闭同一工程的其他 Unity 实例，再从项目根运行以下 PowerShell。
+2026-12-28 在 Windows 编辑器批处理复验。若只测三轮，等待脚本编译结束，重新进入 Play 后保持开场，执行 `Workshop → Integration → Run Three Rounds`，查看 Console。测试会移动物体和操作 UI，退出 Play 后还原。完整检查应关闭同一工程的其他 Unity 实例，再从项目根运行以下 PowerShell。
 
 ```powershell
 $editor = 'D:\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe'
@@ -78,4 +84,4 @@ Select-String -Path 'Logs\A-Check.log' -Pattern 'PASS|Exception:|error CS'
 | SIGN_PASS、INPUT_PASS | 虚拟键盘驱动 XR 模拟器，左手扳机点击实际开场按钮，双手各抓放一次，点击和抓取期间无传送。转向 45°、传送 1 次。用脚本指定瞄准方向和待抓物位置。 |
 | ROUNDS_PASS | 以刚体送件驱动真实 XRI 选中。检查未开始、越级、重复计数、交叉换柱、缺柱、锁定、双手争抢过滤、找回、手持重置、提示和重玩。三轮 27 次落位，误差小于 3 mm，结算 3 次，三轮测试内重置 4 次。 |
 
-白模阶段和接入 B 全套预制体后都通过了三轮测试。输入复验临时调整批处理焦点路由并在测试结束后复原。三轮测试会调用临时按钮，其中两次用“再来一轮”重开。另用 C 任务单公开签名做过 `WORKSHOP_USE_C` 分支编译检查。接入 C 后通过约定接口测试规则，C 的正式界面要另测。尚未完成全程手动键鼠体验、头显、帧率、正式署名和录屏验收。
+输入复验临时调整批处理焦点路由并在测试结束后复原。三轮测试通过当前界面的五个按钮回调操作，含两次重玩。批处理另测模拟右手的四键射线与左手扳机。两件场景的 `PLAY_PASS` 属于此前独立验证。尚未完成全程手动键鼠体验、头显、帧率、正式署名和录屏验收。

@@ -1,0 +1,44 @@
+# A 主场景联调日志摘录（由 A 的会话运行；C 仅摘录，不改写原文）
+# 源文件: Logs/R2-Panel-Snapshot4.log (2026-12-28 20:11), Logs/R2-Main-2.log
+
+[R2] SAMPLE Court frames=45 medianMs=0.67 p95Ms=1.19 modelTriangles=133492
+[R2] SLIDER_PASS R2Panel left trigger, TimeSlider=0.90.
+[R2] BUTTON_PASS timeNoon
+[R2] BUTTON_PASS openingCodex
+[R2] BUTTON_PASS codexCells
+[R2] BUTTON_PASS codexDetailBack
+[R2] BUTTON_PASS codexBack
+[R2] SLIDER_PASS R2Panel left trigger, StudySlider=0.90.
+[R2] MOUSE_PICK_PASS Bracket_01
+[R2] BUTTON_PASS studyExit
+[R2] BUTTON_PASS openingCompare
+[R2] SAMPLE Compare frames=45 medianMs=0.66 p95Ms=1.19 modelTriangles=259380
+[R2] MOUSE_PICK_PASS Pillar_02
+[R2] MOUSE_PICK_PASS Base_01
+[R2] MOUSE_PICK_PASS Ridge_01
+[R2] BUTTON_PASS compareExit
+[R2] DESK_PASS study=10 compare=3 night/noon restored.
+[R2] BUTTON_PASS resultEnterHall
+[R2] PAD_PASS Inside locked=True
+[R2] PAD_PASS Pillars locked=True
+[R2] PAD_PASS Eaves locked=True
+[R2] GRIP_PASS Left HandleAnchor angle=36.00
+[R2] GRIP_PASS Right PushAnchor angle=95.00
+[R2] GATE_PASS left/right contact, release, re-grip, 65/60/55/95 degrees, failure/retry.
+[R2] PAD_PASS Inside locked=False
+[R2] SAMPLE Hall frames=45 medianMs=0.78 p95Ms=1.66 modelTriangles=133492
+[R2] BUTTON_PASS hallClaim
+[R2] BUTTON_PASS repairFrame
+[R2] BUTTON_PASS repairBracket
+[R2] PAD_PASS Pillars locked=False
+[R2] PAD_PASS Eaves locked=False
+[R2] BUTTON_PASS hallReturn
+[R2] BUTTON_PASS resultMore
+[R2] BUTTON_PASS moreRace
+[R2] BUTTON_PASS raceConfirmStart
+[R2] BUTTON_PASS racePreviewCancel
+[R2] BUTTON_PASS openingRace
+[R2] BUTTON_PASS raceConfirmStart
+[R2] BUTTON_PASS raceToWorkshop
+[R2] WORLD_PASS ordinary=9 race=9 visits=1 landings=3 failures=1 resets=3 inspection=3.
+[R2] Recorded 305 frames at 24 fps to Logs/Workshop-R2.mp4.
