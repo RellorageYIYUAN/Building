@@ -8,6 +8,11 @@ using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using static Workshop.Integration.Editor.WorkshopLayout;
+#if WORKSHOP_USE_C
+using Workshop.Assembly;
+#else
+using Workshop.Integration.Preview;
+#endif
 
 namespace Workshop.Integration.Editor
 {
@@ -16,7 +21,7 @@ namespace Workshop.Integration.Editor
         const string Menu = "Workshop/Integration/Run Three Rounds";
 
         [MenuItem(Menu, true)]
-        static bool Available() => Application.isPlaying && SceneManager.sceneCount == 1 &&
+        static bool Available() => Application.isPlaying && !EditorApplication.isCompiling && SceneManager.sceneCount == 1 &&
                                     SceneManager.GetActiveScene().path == WorkshopGenerator.Path;
 
         [MenuItem(Menu)]
@@ -33,6 +38,15 @@ namespace Workshop.Integration.Editor
             await Settle();
             var marker = GameObject.Find("GeneratedWorkshop").GetComponent<WorkshopAssembly>();
             var manager = marker.Manager;
+#if WORKSHOP_USE_C
+            var ui = UnityEngine.Object.FindObjectsByType<WorkshopUI>().Single();
+            var canvas = ui.GetComponent<Canvas>();
+            Require(!UnityEngine.Object.FindAnyObjectByType<Preview.WorkshopUI>() &&
+                    !UnityEngine.Object.FindAnyObjectByType<Preview.BuildManager>() &&
+                    canvas && canvas.renderMode == RenderMode.WorldSpace && canvas.worldCamera == Camera.main &&
+                    UnityEngine.Object.FindObjectsByType<UnityEngine.EventSystems.EventSystem>().Length == 1,
+                "Check for active Preview objects, duplicate event systems or an unbound world-space UI.");
+#endif
             var pieces = marker.GetComponentsInChildren<XRGrabInteractable>().ToDictionary(g => g.name);
             var slots = marker.GetComponentsInChildren<XRSocketInteractor>().ToDictionary(s => s.name);
             var tray = marker.transform.Find("TrayRoot");
@@ -66,13 +80,13 @@ namespace Workshop.Integration.Editor
                 Require(!slots["Base_01"].hasSelection && progress == 0, "Accepted before start.");
                 manager.RecallLoosePieces();
                 await Settle();
-                Click("Start", manager.StartBuild);
+                Click("Start");
                 Require(last == (1,0,1,0) && progress == 1, "Opening button did not start exactly once.");
                 Require(!manager.OnPlaced("Base_01", "Base_01"), "Accepted a fabricated event.");
                 Drop("Roof_01", "Roof_01");
                 await Settle();
                 Require(!pieces["Roof_01"].isSelected && progress == 1, "Accepted early roof.");
-                Click("Recall", manager.RecallLoosePieces);
+                Click("Recall");
                 await Settle();
                 CheckHome("Roof_01");
 
@@ -80,24 +94,21 @@ namespace Workshop.Integration.Editor
                 var hand = hands.First(h => h.isActiveAndEnabled);
                 var other = hands.First(h => h != hand);
                 var held = pieces["Pillar_01"];
-                hand.StartManualInteraction((IXRSelectInteractable)held);
+                // Select and reset in the same frame without leaving the simulated grip latched.
+                hand.interactionManager.SelectEnter(hand, (IXRSelectInteractable)held);
                 Require(hand.IsSelecting(held) && !held.interactionManager.IsSelectPossible(other, held),
                     "Second hand could steal the piece.");
                 manager.RecallLoosePieces();
                 Require(hand.IsSelecting(held), "Recall released the held piece.");
-                Click("Reset", manager.ResetBuild);
+                Click("Reset");
+                Require(!hand.hasSelection && !hand.isPerformingManualInteraction, "Reset did not release the hand.");
                 await Settle();
                 CheckReset(1);
 
                 for (int round = 1; round <= 3; round++)
                 {
                     progress = 0;
-                    // Preview reuses the opening button for replay. With C, test only the agreed API.
-                    Click("Start", () =>
-                    {
-                        if (round > 1) manager.ResetBuild();
-                        manager.StartBuild();
-                    });
+                    Click(round == 1 ? "Start" : "Replay");
                     await Settle();
                     CheckReset(round);
                     manager.StartBuild();
@@ -108,7 +119,7 @@ namespace Workshop.Integration.Editor
                         Require(manager.CanPlace(slot, piece), $"Cannot place {piece} into {slot}.");
                         if (i == 1)
                         {
-                            Click("Hint", manager.ShowHint);
+                            Click("Hint");
                             manager.ShowHint();
                             Require(slots.Values.Count(s => s.transform.Find("Hint").gameObject.activeSelf) == 4,
                                 "Pillar hint count.");
@@ -116,7 +127,7 @@ namespace Workshop.Integration.Editor
                         if (i == 4)
                             Require(!manager.CanPlace("Frame_01", "Frame_01"), "Frame allowed with only three pillars.");
                         Drop(piece, slot);
-                        await Settle();
+                        await Settle(pieces[piece], slots[slot]);
                         int n = i + 1;
                         var expected = n switch
                         {
@@ -134,11 +145,14 @@ namespace Workshop.Integration.Editor
                         {
                             var g = pieces[order[j]];
                             var s = slots[ids[j]];
-                            Require(s.IsSelecting(g) && Vector3.Distance(g.transform.position, s.attachTransform.position) < .003f &&
-                                    Quaternion.Angle(g.transform.rotation, s.attachTransform.rotation) < .5f,
+                            Require(IsSeated(g, s),
                                 $"Bad seat {g.name} in {s.name} at {g.transform.position:F4}, expected {s.transform.position:F4}");
                         }
                     }
+#if WORKSHOP_USE_C
+                    Require(ui.GetComponentsInChildren<Text>().Any(t => t.text.Contains("9/9") && t.text.Contains("用时")),
+                        "Missing completion count or elapsed time.");
+#endif
                     if (round == 1 && Application.isBatchMode) WorkshopCapture.Finished();
                 }
                 manager.ResetBuild();
@@ -178,25 +192,35 @@ namespace Workshop.Integration.Editor
             }
         }
 
-        static void Click(string button, Action fallback)
+        internal static Button ActiveButton(string name)
         {
-#if WORKSHOP_USE_C
-            fallback(); // C's button hierarchy is intentionally outside the contract.
-#else
-            var target = GameObject.Find("WorkshopUI/PreviewUI/" + button);
-            Require(target, "Missing active preview button " + button);
-            target.GetComponent<Button>().onClick.Invoke();
+#if !WORKSHOP_USE_C
+            if (name == "Replay") name = "Start";
 #endif
+            var root = WorkshopGenerator.Root(SceneManager.GetActiveScene(), "WorkshopUI");
+            var ui = root.GetComponentInChildren<WorkshopUI>();
+            Require(ui && ui.isActiveAndEnabled, "Missing active workshop UI.");
+            var button = ui.GetComponentsInChildren<Button>().SingleOrDefault(b => b.name == name);
+            Require(button && button.isActiveAndEnabled && button.IsInteractable(), "Unavailable button " + name);
+            return button;
         }
 
-        static async Task Settle()
+        static void Click(string name) => ActiveButton(name).onClick.Invoke();
+
+        static bool IsSeated(XRGrabInteractable piece, XRSocketInteractor slot) =>
+            slot.IsSelecting(piece) && Vector3.Distance(piece.transform.position, slot.attachTransform.position) < .003f &&
+            Quaternion.Angle(piece.transform.rotation, slot.attachTransform.rotation) < .5f;
+
+        static async Task Settle(XRGrabInteractable piece = null, XRSocketInteractor slot = null)
         {
             float until = Time.time + .32f;
+            // A long editor frame can consume the usual wait before XRI has finished easing into the socket.
+            float deadline = Time.time + 1.5f;
             do
             {
                 await Awaitable.NextFrameAsync();
                 Require(Application.isPlaying, "Play mode stopped during check.");
-            } while (Time.time < until);
+            } while (Time.time < until || (piece && Time.time < deadline && !IsSeated(piece, slot)));
         }
     }
 }

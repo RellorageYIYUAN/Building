@@ -86,7 +86,8 @@ namespace Workshop.Integration.Editor
         static void StartTest(string test)
         {
             SessionState.SetString(Pending, test);
-            EditorApplication.EnterPlaymode();
+            // Let the editor finish its startup callbacks (including Search indexing) before Play.
+            EditorApplication.delayCall += EditorApplication.EnterPlaymode;
         }
 
         [InitializeOnLoadMethod]

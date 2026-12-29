@@ -4,7 +4,6 @@ using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
-using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
@@ -68,12 +67,10 @@ namespace Workshop.Integration.Editor
                     InputSystem.devices.OfType<XRSimulatedController>().All(d => d.isTracked.isPressed),
                     "Simulated controllers did not activate or acquire tracking.");
                 foreach (var pad in pads) pad.teleporting.AddListener(CountTravel);
-#if !WORKSHOP_USE_C
                 await MouseButtons(parent, right, origin.Camera);
                 await ClickStart(keyboard, left);
                 await Awaitable.FixedUpdateAsync();
                 await Frames(4);
-#endif
                 await Grip(keyboard, left, "Pillar_01");
                 await Grip(keyboard, right, "Base_01");
                 Require(teleports == 0, "Unexpected teleport while grabbing or clicking UI.");
@@ -134,7 +131,6 @@ namespace Workshop.Integration.Editor
             }
         }
 
-#if !WORKSHOP_USE_C
         static async Task MouseButtons(Transform parent, NearFarInteractor right, Camera camera)
         {
             var simulator = parent.GetComponentInChildren<XRInteractionSimulator>();
@@ -157,7 +153,7 @@ namespace Workshop.Integration.Editor
 
             async Task Click(string name)
             {
-                var button = GameObject.Find("WorkshopUI/PreviewUI/" + name).GetComponent<Button>();
+                var button = WorkshopPlayCheck.ActiveButton(name);
                 var position = (Vector2)camera.WorldToScreenPoint(button.transform.position);
                 var state = new MouseState { position = position };
                 int clicks = 0;
@@ -186,7 +182,7 @@ namespace Workshop.Integration.Editor
         static async Task ClickStart(Keyboard keyboard, NearFarInteractor hand)
         {
             // Aim from the real controller at the opening sign, without moving the UI or the rig.
-            var start = GameObject.Find("WorkshopUI/PreviewUI/Start").GetComponent<Button>();
+            var start = WorkshopPlayCheck.ActiveButton("Start");
             var rules = GameObject.Find("GeneratedWorkshop").GetComponent<WorkshopAssembly>().Manager;
             var caster = (CurveInteractionCaster)hand.farInteractionCaster;
             var original = caster.castOrigin;
@@ -232,7 +228,6 @@ namespace Workshop.Integration.Editor
                 Object.Destroy(aim.gameObject);
             }
         }
-#endif
 
         static async Task Travel(Keyboard keyboard, XROrigin origin)
         {

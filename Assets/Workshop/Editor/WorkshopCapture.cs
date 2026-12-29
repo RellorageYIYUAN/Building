@@ -21,7 +21,7 @@ namespace Workshop.Integration.Editor
             Shot("Result", new(0, 1.43f, -1.86f), new(-.16f, 1.15f, 0), 39f);
         }
 
-        static void Shot(string name, Vector3 position, Vector3 target, float fov)
+        internal static void Shot(string name, Vector3 position, Vector3 target, float fov)
         {
             const int w = 1600, h = 900;
             var camera = new GameObject("Workshop check camera").AddComponent<Camera>();
