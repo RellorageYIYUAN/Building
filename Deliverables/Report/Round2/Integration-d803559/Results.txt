@@ -1,0 +1,232 @@
+Unity 6000.7.1f1  |  d803559 + A/B/C  |  2026-12-30
+Selected log lines from Logs/Integration-d803559. Numbers refer to the source log.
+
+[08-sandbox.log]
+593  [R2Check] PASS unit: race prompts hide component names while ordinary knowledge text is unchanged
+628  [R2Check] PASS unit: codex thresholds, race ledger, time bands, shared knowledge
+663  [R2Check] PASS startup, glyphs, dual raycaster, enable/disable/rebind twice
+697  [R2Check] PASS R2-05 slider morning/noon/night, notify-less sync, one-tap noon
+748  [R2Check] PASS R2-01 study wrong/correct, exit zero, unanswered exit still builds, ordinary reset noon
+784  [R2Check] PASS ordinary totals 0..9 -> codex 0,1,1,1,1,2,3,4,5,6; first clear
+826  [R2Check] PASS R2-07 completed codex directory/detail/prev/next/back, shared explanations
+863  [R2Check] PASS R2-07 replay keeps, switch player clears, empty codex locks without leaking names
+897  [R2Check] PASS ordinary replay preserves unlocks
+931  [R2Check] PASS R2-08 wrong/duplicate/out-of-order hits, marks dedupe, full comparison, restart Normal->Compare, exit
+967  [R2Check] PASS TryTravel(Gate) accepted pending, failure retry, return keeps original result
+1001  [R2Check] PASS gate threshold text and late Hall entry only
+1035  [R2Check] PASS R2-04 wrong location, wrong methods retry, correct method passes once
+1069  [R2Check] PASS R2-04 hold compare restores on up/cancel/exit/focus, exit keeps result; night persists across areas
+1103  [R2Check] PASS R2-06 confirmation text; cancel leaves original round intact
+1378  [R2Check] PASS R2-06 cancel at 9s, restored night, no start after 2s more
+1866  [R2Check] PASS R2-06 full preview->Covered->BeginRaceBuild, hint dedupe per stage, 65.2s with 2 hints
+2676  [R2Check] PASS R2-06 again -> second preview; equal time with fewer hints updates best
+3612  [R2Check] PASS R2-06 slower 66.0s/0 hints does not overwrite best
+3654  [R2Check] PASS R2-06 result -> 回工坊 restores opening, night clock, best and codex
+3885  [R2Check] PASS R2-06 withdraw revokes score eligibility, single reset, restores time/clock/records
+3919  [R2Check] PASS ordinary replay after racing completes; best and codex retained
+3953  [R2Check] PASS switch player clears codex, first clear, best; ordinary reset returns noon
+3987  [R2Check] PASS P1-1 accepted travel blocks base input same frame; interleaved clicks ignored; failure restores retry with score intact
+4021  [R2Check] PASS P2 gate rebind keeps the open instruction from live world state; open gate still enters the hall
+4055  [R2Check] PASS P2 stale travel error no longer hides new inspection/repair feedback; return stays enabled
+4089  [R2Check] PASS P2 multi-pointer hold ignores other pointers' exit/up/down; cancel, deselect, pause, focus loss and disable restore
+4123  [R2Check] PASS P1-1 round trip after rebind keeps 9/9 and elapsed; base input returns only after landing
+4157  [R2] RULES_PASS checks=204160 ledger best=652/1 codex=6 resetReload=ok
+4204  [C2-QA] GATE worldOpen=True, before=门已开，请选门内落点, after=门已开，请选门内落点
+4238  [C2-QA] HALL afterFailure=返回失败，请重试。, afterWrongAnswer=额枋横连柱头，位于斗栱之下，并不直接托住外伸的屋檐。
+4286  [C2-QA] HOLD pointer1Down=True, afterPointer2Exit=True
+4334  [C2-QA] INDEPENDENT_PASS Assets/Workshop/Scenes/R2RulesTest.unity
+
+[09-legacy.log]
+868  C_RULES_PASS rounds=3 placements=27 completed=3 replay=2 reset=3 UI=5 buttons
+901  [R2] BASE_RULES_REGRESSION_PASS original C_RULES_PASS path with extension absent
+
+[10-knowledge.log]
+1285  [R2] BASE_UI_PASS checks=276 six stages, success cards 1..5 once each, hints on loose pieces, shared materials intact, reset cleanup
+
+[11-bind.log]
+428  [Unified] Workshop roots=5 missing_scripts=0
+440  [Unified] PANEL_PASS R2Panel Codex=6 lock=6 seal=1 disabled=34 raceText=ok
+452  [Unified] MAIN_PASS managers=1 pieces=9 sockets=9 cameras=1 events=1 mock=0
+475  [Unified] RulesTest roots=4 missing_scripts=0
+499  [Unified] R2RulesTest roots=6 missing_scripts=0
+511  [Unified] PANEL_PASS R2Panel Codex=6 lock=6 seal=1 disabled=34 raceText=ok
+535  [Unified] R2WorldTest roots=5 missing_scripts=0
+559  [Unified] R2ArtPreview roots=2 missing_scripts=0
+571  [Unified] BINDINGS_PASS
+
+[13-disk.log]
+380  [R2] SAVED_SCENE_PASS opened and validated Workshop from disk.
+486  [Workshop] MOUSE_PASS right controller, Start/Hint/Recall/Reset clicked once each.
+533  [Workshop] SIGN_PASS actual Start button via simulated left trigger.
+580  [Workshop] INPUT_PASS HMD=1 controllers=2 grips=2 turn=45 teleports=1
+928  [Workshop] ROUNDS_PASS rounds=3 placements=27 completed=3 resets=4 poseTolerance=3mm
+967  [R2] SAMPLE Court frames=45 medianMs=0.53 p95Ms=0.97 modelTriangles=133492
+1006  [R2] SLIDER_PASS R2Panel left trigger, TimeSlider=0.90.
+1055  [R2] BUTTON_PASS timeNoon
+1108  [R2] BUTTON_PASS openingCodex
+1159  [R2] BUTTON_PASS codexCells
+1208  [R2] BUTTON_PASS codexDetailBack
+1259  [R2] BUTTON_PASS codexBack
+1312  [R2] SLIDER_PASS R2Panel left trigger, StudySlider=0.90.
+1381  [R2] MOUSE_PICK_PASS Bracket_01
+1417  [R2] BUTTON_PASS studyExit
+1469  [R2] BUTTON_PASS openingCompare
+1520  [R2] SAMPLE Compare frames=45 medianMs=0.57 p95Ms=0.86 modelTriangles=259380
+1551  [R2] MOUSE_PICK_PASS Pillar_02
+1601  [R2] MOUSE_PICK_PASS Base_01
+1693  [R2] MOUSE_PICK_PASS Ridge_01
+1740  [R2] BUTTON_PASS compareExit
+1787  [R2] DESK_PASS study=10 compare=3 night/noon restored.
+1870  [R2] RESULT_PASS completed sockets=9/9 seconds=0.2315502 resets=0.
+1924  [R2] BUTTON_PASS resultEnterHall
+1975  [R2] REPLAY_BLOCKED attempts=2 clicks=0
+2022  [R2] RESULT_PASS pending-failure sockets=9/9 seconds=0.2315502 resets=0.
+2100  [R2] RESULT_PASS failure sockets=9/9 seconds=0.2315502 resets=0.
+2134  [R2] BUTTON_PASS resultEnterHall
+2181  [R2] REPLAY_BLOCKED attempts=2 clicks=0
+2228  [R2] RESULT_PASS pending-success sockets=9/9 seconds=0.2315502 resets=0.
+2444  [R2] RESULT_PASS retry-success sockets=9/9 seconds=0.2315502 resets=0.
+2481  [R2] CLEARANCE_PASS angles=0..95 frameBoxes=4
+2532  [R2] PAD_PASS Inside locked=True
+2568  [R2] PAD_PASS Pillars locked=True
+2605  [R2] PAD_PASS Eaves locked=True
+2704  [R2] GRIP_PASS Left HandleAnchor angle=36.00
+2832  [R2] GRIP_PASS Right PushAnchor angle=95.00
+2883  [R2] GATE_REBIND_PASS 门已开，请选门内落点
+2922  [R2] GATE_PASS left/right contact, release, re-grip, 65/60/55/95 degrees, failure/retry.
+2963  [R2] PAD_PASS Inside locked=False
+3005  [R2] SAMPLE Hall frames=45 medianMs=0.85 p95Ms=2.45 modelTriangles=133492
+3053  [R2] BUTTON_PASS hallClaim
+3105  [R2] INSPECTION_RAY_PASS Pillar_01
+3164  [R2] INSPECTION_RAY_PASS Bracket_01
+3214  [R2] INSPECTION_RAY_PASS Roof_01
+3286  [R2] BUTTON_PASS repairFrame
+3342  [R2] BUTTON_PASS repairBracket
+3404  [R2] PAD_PASS Pillars locked=False
+3443  [R2] PAD_PASS Eaves locked=False
+3481  [R2] BUTTON_PASS hallReturn
+3529  [R2] RESULT_PASS returned sockets=9/9 seconds=0.2315502 resets=0.
+3599  [R2] BUTTON_PASS resultMore
+3651  [R2] BUTTON_PASS moreRace
+3704  [R2] BUTTON_PASS raceConfirmStart
+3763  [R2] BUTTON_PASS racePreviewCancel
+3814  [R2] BUTTON_PASS openingRace
+3869  [R2] BUTTON_PASS raceConfirmStart
+4916  [R2] BUTTON_PASS raceToWorkshop
+4963  [R2] WORLD_PASS ordinary=9 race=9 visits=1 landings=3 failures=1 resets=3 inspection=3.
+
+[14-gallery.log]
+691  [R2] CAPTURE_PASS shots=22
+
+[15-regen.log]
+483  [Workshop] Saved Assets/Workshop/Scenes/Workshop.unity, 9 pieces, 9 sockets, provider Workshop.Assembly.
+514  [Workshop] Saved Assets/Workshop/Scenes/Workshop.unity, 9 pieces, 9 sockets, provider Workshop.Assembly.
+539  [Workshop] RELOAD_PASS 9 pieces, 9 slots, persistent UI and player.
+564  [R2] SAVED_SCENE_PASS opened and validated Workshop from disk.
+1105  [Workshop] ROUNDS_PASS rounds=3 placements=27 completed=3 resets=4 poseTolerance=3mm
+1934  [R2] REPLAY_BLOCKED attempts=2 clicks=0
+2138  [R2] REPLAY_BLOCKED attempts=2 clicks=0
+2536  [R2] GATE_REBIND_PASS 门已开，请选门内落点
+3050  [R2] RESULT_PASS returned sockets=9/9 seconds=0.2946829 resets=0.
+3442  [R2] WORLD_PASS ordinary=9 race=9 visits=1 landings=3 failures=1 resets=3 inspection=3.
+
+[16-reopen.log]
+380  [R2] SAVED_SCENE_PASS opened and validated Workshop from disk.
+629  [Workshop] ROUNDS_PASS rounds=3 placements=27 completed=3 resets=4 poseTolerance=3mm
+1458  [R2] REPLAY_BLOCKED attempts=2 clicks=0
+1662  [R2] REPLAY_BLOCKED attempts=2 clicks=0
+2061  [R2] GATE_REBIND_PASS 门已开，请选门内落点
+2574  [R2] RESULT_PASS returned sockets=9/9 seconds=0.187736392 resets=0.
+2965  [R2] WORLD_PASS ordinary=9 race=9 visits=1 landings=3 failures=1 resets=3 inspection=3.
+
+[17-playstop.log]
+620  [Workshop] MOUSE_PASS right controller, Start/Hint/Recall/Reset clicked once each.
+667  [Workshop] SIGN_PASS actual Start button via simulated left trigger.
+714  [Workshop] INPUT_PASS HMD=1 controllers=2 grips=2 turn=45 teleports=1
+763  [Workshop] ROUNDS_PASS rounds=3 placements=27 completed=3 resets=4 poseTolerance=3mm
+796  [C2-QA] FIRST_CLEAR_PASS first=True codex=6 area=Court input=ready
+844  [R2] SAMPLE Court frames=45 medianMs=0.46 p95Ms=0.52 modelTriangles=133492
+863  [R2] SLIDER_PASS R2Panel left trigger, TimeSlider=0.90.
+1145  [R2] SLIDER_PASS R2Panel left trigger, StudySlider=0.90.
+1192  [R2] MOUSE_PICK_PASS Bracket_01
+1319  [R2] SAMPLE Compare frames=45 medianMs=0.49 p95Ms=0.54 modelTriangles=259380
+1338  [R2] MOUSE_PICK_PASS Pillar_02
+1371  [R2] MOUSE_PICK_PASS Base_01
+1404  [R2] MOUSE_PICK_PASS Ridge_01
+1484  [R2] DESK_PASS study=10 compare=3 night/noon restored.
+1545  [R2] RESULT_PASS completed sockets=9/9 seconds=0.1987557 resets=0.
+1640  [R2] REPLAY_BLOCKED attempts=2 clicks=0
+1687  [R2] RESULT_PASS pending-failure sockets=9/9 seconds=0.1987557 resets=0.
+1763  [R2] RESULT_PASS failure sockets=9/9 seconds=0.1987557 resets=0.
+1844  [R2] REPLAY_BLOCKED attempts=2 clicks=0
+1891  [R2] RESULT_PASS pending-success sockets=9/9 seconds=0.1987557 resets=0.
+1967  [R2] RESULT_PASS retry-success sockets=9/9 seconds=0.1987557 resets=0.
+2001  [R2] CLEARANCE_PASS angles=0..95 frameBoxes=4
+2049  [R2] PAD_PASS Inside locked=True
+2082  [R2] PAD_PASS Pillars locked=True
+2115  [R2] PAD_PASS Eaves locked=True
+2148  [R2] GRIP_PASS Left HandleAnchor angle=36.00
+2195  [R2] GRIP_PASS Right PushAnchor angle=95.00
+2242  [R2] GATE_REBIND_PASS 门已开，请选门内落点
+2275  [R2] GATE_PASS left/right contact, release, re-grip, 65/60/55/95 degrees, failure/retry.
+2308  [R2] PAD_PASS Inside locked=False
+2341  [R2] SAMPLE Hall frames=45 medianMs=0.65 p95Ms=0.85 modelTriangles=133492
+2407  [R2] INSPECTION_RAY_PASS Pillar_01
+2454  [R2] INSPECTION_RAY_PASS Bracket_01
+2501  [R2] INSPECTION_RAY_PASS Roof_01
+2642  [R2] PAD_PASS Pillars locked=False
+2675  [R2] PAD_PASS Eaves locked=False
+2755  [R2] RESULT_PASS returned sockets=9/9 seconds=0.1987557 resets=0.
+3146  [R2] WORLD_PASS ordinary=9 race=9 visits=1 landings=3 failures=1 resets=3 inspection=3.
+3459  [C2-QA] RACE before stage2 hint = 营 造 工 单 | 工匠竞速 | 竞速中　 第 2/6 步　 已装 1/9 | 地面上的四个圆印还空着。该立起哪四件构件，才能把上方架子的重量安稳传下来？ | 提示 | 找回
+3615  [C2-QA] RACE firstTwice=1 afterTwoPillarHints=2 total=2
+3724  [C2-QA] RACE quit bestPreserved=True race=False lights=
+3833  [C2-QA] ORDINARY after race base = 营 造 工 单 | 营造成功！ | 已完成 1/6 步　 已装 1/9 | 这座石台叫台基。它把殿身抬离地面，有助于防潮。你刚才看到的台阶，就是登上台基的路。 | 当前进度 1/6 | 提示 | 找回 | 重置
+3895  [C2-QA] RESTORE expired=True, successAfterEnable=False
+3976  [C2-QA] HINT p04In01, litSlots=Pillar_02,Pillar_03,Pillar_04, changedPieceRenderers=[Pillar_03,Pillar_02,Pillar_01], ui=营 造 工 单 | 四角承重 | 第 2/6 步　 本步 1/4　 已装 2/9 | 台基上有四个圆印。该立起哪四件构件，才能把上方梁架的重量传下来？ | 提示：找四根朱红色的圆木，浅色石脚朝下。每个圆印上立一根，先放哪根都可以。 | 提示 | 找回 | 重置
+4038  [C2-QA] HINT while disabled, litSlots=
+4072  [C2-QA] ORDINARY after race total=9 completed=1 cards2to6=5 codex=6 bestPreserved=True ui=营造成功！ | 已装 9/9　用时 00:05　当前进度 6/6 | 两片屋面在最高处相交，形成正脊。正脊两端的兽形构件叫正吻，既能封护接缝、防止渗水，也装饰了屋顶。 | 重玩
+4134  [C2-QA] PENDING busy=True blocked=True replayInteractable=False total=9
+4196  [C2-QA] PENDING sameFrameCallback resets=0 total=9 occupied=9
+4258  [C2-QA] PENDING after1s area=Gate busy=False total=9 occupied=9
+4292  [C2-QA] INDEPENDENT_PASS Assets/Workshop/Scenes/Workshop.unity
+4383  [C2-QA] EDITMODE_RETURN_PASS
+
+[18-finalrules.log]
+454  [R2Check] PASS unit: race prompts hide component names while ordinary knowledge text is unchanged
+489  [R2Check] PASS unit: codex thresholds, race ledger, time bands, shared knowledge
+524  [R2Check] PASS startup, glyphs, dual raycaster, enable/disable/rebind twice
+558  [R2Check] PASS R2-05 slider morning/noon/night, notify-less sync, one-tap noon
+609  [R2Check] PASS R2-01 study wrong/correct, exit zero, unanswered exit still builds, ordinary reset noon
+651  [R2Check] PASS ordinary totals 0..9 -> codex 0,1,1,1,1,2,3,4,5,6; first clear
+690  [R2Check] PASS R2-07 completed codex directory/detail/prev/next/back, shared explanations
+724  [R2Check] PASS R2-07 replay keeps, switch player clears, empty codex locks without leaking names
+758  [R2Check] PASS ordinary replay preserves unlocks
+792  [R2Check] PASS R2-08 wrong/duplicate/out-of-order hits, marks dedupe, full comparison, restart Normal->Compare, exit
+826  [R2Check] PASS TryTravel(Gate) accepted pending, failure retry, return keeps original result
+862  [R2Check] PASS gate threshold text and late Hall entry only
+896  [R2Check] PASS R2-04 wrong location, wrong methods retry, correct method passes once
+930  [R2Check] PASS R2-04 hold compare restores on up/cancel/exit/focus, exit keeps result; night persists across areas
+964  [R2Check] PASS R2-06 confirmation text; cancel leaves original round intact
+1015  [R2Check] PASS R2-06 cancel at 9s, restored night, no start after 2s more
+1049  [R2Check] PASS R2-06 full preview->Covered->BeginRaceBuild, hint dedupe per stage, 65.2s with 2 hints
+1085  [R2Check] PASS R2-06 again -> second preview; equal time with fewer hints updates best
+1120  [R2Check] PASS R2-06 slower 66.0s/0 hints does not overwrite best
+1154  [R2Check] PASS R2-06 result -> 回工坊 restores opening, night clock, best and codex
+1188  [R2Check] PASS R2-06 withdraw revokes score eligibility, single reset, restores time/clock/records
+1222  [R2Check] PASS ordinary replay after racing completes; best and codex retained
+1256  [R2Check] PASS switch player clears codex, first clear, best; ordinary reset returns noon
+1290  [R2Check] PASS P1-1 accepted travel blocks base input same frame; interleaved clicks ignored; failure restores retry with score intact
+1324  [R2Check] PASS P2 gate rebind keeps the open instruction from live world state; open gate still enters the hall
+1358  [R2Check] PASS P2 stale travel error no longer hides new inspection/repair feedback; return stays enabled
+1392  [R2Check] PASS P2 multi-pointer hold ignores other pointers' exit/up/down; cancel, deselect, pause, focus loss and disable restore
+1426  [R2Check] PASS P1-1 round trip after rebind keeps 9/9 and elapsed; base input returns only after landing
+1460  [R2] RULES_PASS checks=250518 ledger best=652/1 codex=6 resetReload=ok
+1507  [C2-QA] GATE worldOpen=True, before=门已开，请选门内落点, after=门已开，请选门内落点
+1541  [C2-QA] HALL afterFailure=返回失败，请重试。, afterWrongAnswer=额枋横连柱头，位于斗栱之下，并不直接托住外伸的屋檐。
+1589  [C2-QA] HOLD pointer1Down=True, afterPointer2Exit=True
+1637  [C2-QA] INDEPENDENT_PASS Assets/Workshop/Scenes/R2RulesTest.unity
+1713  [C2-QA] EDITMODE_RETURN_PASS
+
+[Independent verification]
+SCREENSHOTS_PASS 22 panel + 4 base PNG files match C delivery byte for byte.

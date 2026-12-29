@@ -1,0 +1,169 @@
+=== A-d803559-before-c ===
+Baseline regression reproduced, expected failure
+[R2] RESULT_PASS completed sockets=9/9 seconds=0.1949663 resets=0.
+[R2] BUTTON_PASS resultEnterHall
+InvalidOperationException: [Workshop] Tracked Replay clicks=1, hit=Replay (UnityEngine.GameObject).
+MissingReferenceException: The object of type 'UnityEngine.GameObject' has been destroyed but you are still trying to access it.
+=== A-d803559-integration ===
+[Workshop] PREFLIGHT_PASS duplicate, scale, missing ID rejected.
+[Workshop] AssemblyRoot: B, TrayRoot: B
+[Workshop] Saved Assets/Workshop/Scenes/Workshop.unity, 9 pieces, 9 sockets, provider Workshop.Assembly.
+[Workshop] AssemblyRoot: B, TrayRoot: B
+[Workshop] Saved Assets/Workshop/Scenes/Workshop.unity, 9 pieces, 9 sockets, provider Workshop.Assembly.
+[Workshop] RELOAD_PASS 9 pieces, 9 slots, persistent UI and player.
+[R2] SAVED_SCENE_PASS opened and validated Workshop from disk.
+[Workshop] MOUSE_PASS right controller, Start/Hint/Recall/Reset clicked once each.
+[Workshop] SIGN_PASS actual Start button via simulated left trigger.
+[Workshop] INPUT_PASS HMD=1 controllers=2 grips=2 turn=45 teleports=1
+[Workshop] ROUNDS_PASS rounds=3 placements=27 completed=3 resets=4 poseTolerance=3mm
+[R2] SAMPLE Court frames=45 medianMs=0.47 p95Ms=0.68 modelTriangles=133492
+[R2] SLIDER_PASS R2Panel left trigger, TimeSlider=0.90.
+[R2] BUTTON_PASS timeNoon
+[R2] BUTTON_PASS openingCodex
+[R2] BUTTON_PASS codexCells
+[R2] BUTTON_PASS codexDetailBack
+[R2] BUTTON_PASS codexBack
+[R2] SLIDER_PASS R2Panel left trigger, StudySlider=0.90.
+[R2] MOUSE_PICK_PASS Bracket_01
+[R2] BUTTON_PASS studyExit
+[R2] BUTTON_PASS openingCompare
+[R2] SAMPLE Compare frames=45 medianMs=0.51 p95Ms=0.94 modelTriangles=259380
+[R2] MOUSE_PICK_PASS Pillar_02
+[R2] MOUSE_PICK_PASS Base_01
+[R2] MOUSE_PICK_PASS Ridge_01
+[R2] BUTTON_PASS compareExit
+[R2] DESK_PASS study=10 compare=3 night/noon restored.
+[R2] RESULT_PASS completed sockets=9/9 seconds=0.188563 resets=0.
+[R2] BUTTON_PASS resultEnterHall
+[R2] REPLAY_BLOCKED attempts=2 clicks=0
+[R2] RESULT_PASS pending-failure sockets=9/9 seconds=0.188563 resets=0.
+[R2] RESULT_PASS failure sockets=9/9 seconds=0.188563 resets=0.
+[R2] BUTTON_PASS resultEnterHall
+[R2] REPLAY_BLOCKED attempts=2 clicks=0
+[R2] RESULT_PASS pending-success sockets=9/9 seconds=0.188563 resets=0.
+[R2] RESULT_PASS retry-success sockets=9/9 seconds=0.188563 resets=0.
+[R2] CLEARANCE_PASS angles=0..95 frameBoxes=4
+[R2] PAD_PASS Inside locked=True
+[R2] PAD_PASS Pillars locked=True
+[R2] PAD_PASS Eaves locked=True
+[R2] GRIP_PASS Left HandleAnchor angle=36.00
+[R2] GRIP_PASS Right PushAnchor angle=95.00
+[R2] GATE_REBIND_PASS 门已开，请选门内落点
+[R2] GATE_PASS left/right contact, release, re-grip, 65/60/55/95 degrees, failure/retry.
+[R2] PAD_PASS Inside locked=False
+[R2] SAMPLE Hall frames=45 medianMs=0.71 p95Ms=1.15 modelTriangles=133492
+[R2] BUTTON_PASS hallClaim
+[R2] INSPECTION_RAY_PASS Pillar_01
+[R2] INSPECTION_RAY_PASS Bracket_01
+[R2] INSPECTION_RAY_PASS Roof_01
+[R2] BUTTON_PASS repairFrame
+[R2] BUTTON_PASS repairBracket
+[R2] PAD_PASS Pillars locked=False
+[R2] PAD_PASS Eaves locked=False
+[R2] BUTTON_PASS hallReturn
+[R2] RESULT_PASS returned sockets=9/9 seconds=0.188563 resets=0.
+[R2] BUTTON_PASS resultMore
+[R2] BUTTON_PASS moreRace
+[R2] BUTTON_PASS raceConfirmStart
+[R2] BUTTON_PASS racePreviewCancel
+[R2] BUTTON_PASS openingRace
+[R2] BUTTON_PASS raceConfirmStart
+[R2] BUTTON_PASS raceToWorkshop
+[R2] WORLD_PASS ordinary=9 race=9 visits=1 landings=3 failures=1 resets=3 inspection=3.
+[R2] Recorded 305 frames at 24 fps to Logs/Workshop-R2.mp4.
+=== A-d803559-test-final ===
+[R2] SANDBOX_PASS generated and reopened R2WorldTest.
+[Workshop] MOUSE_PASS right controller, Start/Hint/Recall/Reset clicked once each.
+[Workshop] SIGN_PASS actual Start button via simulated left trigger.
+[Workshop] INPUT_PASS HMD=1 controllers=2 grips=2 turn=45 teleports=1
+[R2] SAMPLE Court frames=45 medianMs=0.58 p95Ms=0.76 modelTriangles=133492
+[R2] SLIDER_PASS sandbox left trigger, Separation=0.90.
+[R2] MOUSE_PICK_PASS Bracket_01
+[R2] SAMPLE Compare frames=45 medianMs=0.52 p95Ms=0.59 modelTriangles=259380
+[R2] MOUSE_PICK_PASS Pillar_02
+[R2] DESK_PASS study=10 compare=3 night/noon restored.
+[R2] RESULT_PASS completed sockets=9/9 seconds=0.2596635 resets=0.
+[R2] RESULT_PASS pending-failure sockets=9/9 seconds=0.2596635 resets=0.
+[R2] RESULT_PASS failure sockets=9/9 seconds=0.2596635 resets=0.
+[R2] RESULT_PASS pending-success sockets=9/9 seconds=0.2596635 resets=0.
+[R2] RESULT_PASS retry-success sockets=9/9 seconds=0.2596635 resets=0.
+[R2] CLEARANCE_PASS angles=0..95 frameBoxes=4
+[R2] PAD_PASS Inside locked=True
+[R2] PAD_PASS Pillars locked=True
+[R2] PAD_PASS Eaves locked=True
+[R2] GRIP_PASS Left HandleAnchor angle=36.00
+[R2] GRIP_PASS Right PushAnchor angle=95.00
+[R2] GATE_PASS left/right contact, release, re-grip, 65/60/55/95 degrees, failure/retry.
+[R2] PAD_PASS Inside locked=False
+[R2] SAMPLE Hall frames=45 medianMs=0.67 p95Ms=0.96 modelTriangles=133492
+[R2] INSPECTION_RAY_PASS Pillar_01
+[R2] INSPECTION_RAY_PASS Bracket_01
+[R2] INSPECTION_RAY_PASS Roof_01
+[R2] PAD_PASS Pillars locked=False
+[R2] PAD_PASS Eaves locked=False
+[R2] RESULT_PASS returned sockets=9/9 seconds=0.2596635 resets=0.
+[R2] WORLD_PASS ordinary=9 race=9 visits=1 landings=3 failures=1 resets=3 inspection=3.
+=== A-d803559-disk ===
+[R2] SAVED_SCENE_PASS opened and validated Workshop from disk.
+[Workshop] MOUSE_PASS right controller, Start/Hint/Recall/Reset clicked once each.
+[Workshop] SIGN_PASS actual Start button via simulated left trigger.
+[Workshop] INPUT_PASS HMD=1 controllers=2 grips=2 turn=45 teleports=1
+[Workshop] ROUNDS_PASS rounds=3 placements=27 completed=3 resets=4 poseTolerance=3mm
+[R2] SAMPLE Court frames=45 medianMs=0.48 p95Ms=0.83 modelTriangles=133492
+[R2] SLIDER_PASS R2Panel left trigger, TimeSlider=0.90.
+[R2] BUTTON_PASS timeNoon
+[R2] BUTTON_PASS openingCodex
+[R2] BUTTON_PASS codexCells
+[R2] BUTTON_PASS codexDetailBack
+[R2] BUTTON_PASS codexBack
+[R2] SLIDER_PASS R2Panel left trigger, StudySlider=0.90.
+[R2] MOUSE_PICK_PASS Bracket_01
+[R2] BUTTON_PASS studyExit
+[R2] BUTTON_PASS openingCompare
+[R2] SAMPLE Compare frames=45 medianMs=0.46 p95Ms=0.64 modelTriangles=259380
+[R2] MOUSE_PICK_PASS Pillar_02
+[R2] MOUSE_PICK_PASS Base_01
+[R2] MOUSE_PICK_PASS Ridge_01
+[R2] BUTTON_PASS compareExit
+[R2] DESK_PASS study=10 compare=3 night/noon restored.
+[R2] RESULT_PASS completed sockets=9/9 seconds=0.3825731 resets=0.
+[R2] BUTTON_PASS resultEnterHall
+[R2] REPLAY_BLOCKED attempts=2 clicks=0
+[R2] RESULT_PASS pending-failure sockets=9/9 seconds=0.3825731 resets=0.
+[R2] RESULT_PASS failure sockets=9/9 seconds=0.3825731 resets=0.
+[R2] BUTTON_PASS resultEnterHall
+[R2] REPLAY_BLOCKED attempts=2 clicks=0
+[R2] RESULT_PASS pending-success sockets=9/9 seconds=0.3825731 resets=0.
+[R2] RESULT_PASS retry-success sockets=9/9 seconds=0.3825731 resets=0.
+[R2] CLEARANCE_PASS angles=0..95 frameBoxes=4
+[R2] PAD_PASS Inside locked=True
+[R2] PAD_PASS Pillars locked=True
+[R2] PAD_PASS Eaves locked=True
+[R2] GRIP_PASS Left HandleAnchor angle=36.00
+[R2] GRIP_PASS Right PushAnchor angle=95.00
+[R2] GATE_REBIND_PASS 门已开，请选门内落点
+[R2] GATE_PASS left/right contact, release, re-grip, 65/60/55/95 degrees, failure/retry.
+[R2] PAD_PASS Inside locked=False
+[R2] SAMPLE Hall frames=45 medianMs=0.67 p95Ms=1.32 modelTriangles=133492
+[R2] BUTTON_PASS hallClaim
+[R2] INSPECTION_RAY_PASS Pillar_01
+[R2] INSPECTION_RAY_PASS Bracket_01
+[R2] INSPECTION_RAY_PASS Roof_01
+[R2] BUTTON_PASS repairFrame
+[R2] BUTTON_PASS repairBracket
+[R2] PAD_PASS Pillars locked=False
+[R2] PAD_PASS Eaves locked=False
+[R2] BUTTON_PASS hallReturn
+[R2] RESULT_PASS returned sockets=9/9 seconds=0.3825731 resets=0.
+[R2] BUTTON_PASS resultMore
+[R2] BUTTON_PASS moreRace
+[R2] BUTTON_PASS raceConfirmStart
+[R2] BUTTON_PASS racePreviewCancel
+[R2] BUTTON_PASS openingRace
+[R2] BUTTON_PASS raceConfirmStart
+[R2] BUTTON_PASS raceToWorkshop
+[R2] WORLD_PASS ordinary=9 race=9 visits=1 landings=3 failures=1 resets=3 inspection=3.
+[R2] Recorded 305 frames at 24 fps to Logs/Workshop-R2.mp4.
+=== A-d803559-teardown ===
+[A] EXIT_DURING_TRAVEL busy=true
+[ERROR] [relay] log Uncaught Exception: {"code":"EADDRINUSE","syscall":"listen","errno":0}
