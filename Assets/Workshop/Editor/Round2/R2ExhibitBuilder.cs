@@ -196,7 +196,9 @@ namespace Workshop.Integration.Editor
         static Transform Ring(Transform parent, string artName, Vector3 position, float diameter)
         {
             var mark = Node(parent, "Mark", position);
-            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(UI + artName + ".png");
+            var path = UI + artName + ".png";
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            Require(sprite || !File.Exists(path), "Expected a Sprite at " + path);
             if (sprite)
             {
                 mark.gameObject.AddComponent<SpriteRenderer>().sprite = sprite;
@@ -217,6 +219,22 @@ namespace Workshop.Integration.Editor
                 line.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0) * (diameter * .45f));
             }
             return mark;
+        }
+
+        internal static void ValidateInspection(Transform root)
+        {
+            const string path = UI + "MarkerNeutral.png";
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            Require(sprite || !File.Exists(path), "Cannot load " + path);
+            foreach (var id in new[] { "Pillar_01", "Bracket_01", "Roof_01" })
+            {
+                var target = root.Find(id);
+                Require(target && target.GetComponent<SphereCollider>() && target.GetComponent<XRSimpleInteractable>(),
+                    "Missing inspection target " + id);
+                if (sprite)
+                    Require(target.Find("Mark")?.GetComponent<SpriteRenderer>()?.sprite == sprite,
+                        "Stale MarkerNeutral binding at " + id + ". Regenerate Workshop.");
+            }
         }
     }
 }

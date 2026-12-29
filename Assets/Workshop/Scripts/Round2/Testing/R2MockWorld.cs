@@ -21,6 +21,7 @@ namespace Workshop.Round2.Testing
         public bool FaultVisible { get; private set; }
         public bool GateOpen { get; private set; }
         public bool Busy { get; private set; }
+        public bool TravelBusy => Busy;
         public bool GrabsLocked { get; private set; }
         public bool IsBuilding => building;
         public bool OrdinaryComplete => ordinaryComplete;

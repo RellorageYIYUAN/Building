@@ -6,6 +6,9 @@ namespace Workshop.Round2
     public interface IR2WorldPort
     {
         R2Area Area { get; }
+        // Live read-only state from A's world, read again whenever the panel binds or rebinds.
+        bool GateOpen { get; }
+        bool TravelBusy { get; }
 
         void SetDesk(R2Desk mode);
         void SetSeparation(float value01);
@@ -32,6 +35,8 @@ namespace Workshop.Round2
         public R2WorldPort(R2World world) => this.world = world ?? throw new ArgumentNullException(nameof(world));
 
         public R2Area Area => world.Area;
+        public bool GateOpen => world.GateOpen;
+        public bool TravelBusy => world.TravelBusy;
 
         public void SetDesk(R2Desk mode) => world.SetDesk(mode);
         public void SetSeparation(float value01) => world.SetSeparation(value01);

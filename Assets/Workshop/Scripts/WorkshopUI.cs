@@ -39,6 +39,7 @@ namespace Workshop.Assembly
         float elapsed;
         bool successShowing;
         int successStage;
+        int revealedStage;
         float successUntil;
         int hintStageShown;
 
@@ -118,10 +119,10 @@ namespace Workshop.Assembly
             manager.ProgressChanged += ShowProgress;
             manager.Completed += ShowResult;
             manager.ResetPerformed += ShowOpening;
-            begin.onClick.AddListener(manager.StartBuild);
+            begin.onClick.AddListener(RequestStart);
             hint.onClick.AddListener(RequestHint);
-            recall.onClick.AddListener(manager.RecallLoosePieces);
-            reset.onClick.AddListener(manager.ResetBuild);
+            recall.onClick.AddListener(RequestRecall);
+            reset.onClick.AddListener(RequestReset);
             replay.onClick.AddListener(Replay);
             if (!flow)
             {
@@ -132,7 +133,7 @@ namespace Workshop.Assembly
             successShowing = false;
             hintStageShown = 0;
             if (manager.Total == 9) ShowResult(manager.Elapsed);
-            else if (manager.Building) ShowProgress((int)manager.Stage + 1, manager.InStep, manager.Required, manager.Total);
+            else if (manager.Building) RestoreOrder();
             else ShowOpening();
         }
 
@@ -142,10 +143,11 @@ namespace Workshop.Assembly
             manager.ProgressChanged -= ShowProgress;
             manager.Completed -= ShowResult;
             manager.ResetPerformed -= ShowOpening;
-            begin.onClick.RemoveListener(manager.StartBuild);
+            manager.DismissHint();
+            begin.onClick.RemoveListener(RequestStart);
             hint.onClick.RemoveListener(RequestHint);
-            recall.onClick.RemoveListener(manager.RecallLoosePieces);
-            reset.onClick.RemoveListener(manager.ResetBuild);
+            recall.onClick.RemoveListener(RequestRecall);
+            reset.onClick.RemoveListener(RequestReset);
             replay.onClick.RemoveListener(Replay);
             UnsubscribeFlow();
         }
@@ -242,9 +244,32 @@ namespace Workshop.Assembly
         }
 
         // ---------- first-round events ----------
+        // A round 2 page, an accepted trip between areas or the timed race owns the world; the first-round buttons must not mutate it.
+        bool BaseInputLocked => flow && (flow.BlocksBaseInput || flow.IsRaceMode);
+
+        void RequestStart()
+        {
+            if (BaseInputLocked) return;
+            manager.StartBuild();
+        }
+
+        void RequestRecall()
+        {
+            if (flow && flow.BlocksBaseInput) return;
+            manager.RecallLoosePieces();
+        }
+
+        void RequestReset()
+        {
+            if (BaseInputLocked) return;
+            manager.ResetBuild();
+        }
+
         void Replay()
         {
-            if (manager.Total != 9) return;
+            if (!manager || manager.Total != 9) return;
+            // Even a click that was already queued before the panel greyed out cannot reset the finished round while travel is pending or racing.
+            if (BaseInputLocked) return;
             manager.ResetBuild();
             manager.StartBuild();
         }
@@ -252,6 +277,7 @@ namespace Workshop.Assembly
         void RequestHint()
         {
             if (!manager) return;
+            if (flow && flow.BlocksBaseInput) return;
             manager.ShowHint();
             if (flow) flow.NotifyHintPressed();      // R2Flow counts only during the timed race and only once per stage
             if (!manager.Building) return;
@@ -260,9 +286,26 @@ namespace Workshop.Assembly
             Render();
         }
 
+        // Restores what the player is looking at after a disable/enable or a late bind. It never replays a first-time reveal.
+        void RestoreOrder()
+        {
+            successShowing = false;
+            hintStageShown = 0;
+            view = View.Order;
+            step = (int)manager.Stage + 1;
+            placedInStep = manager.InStep;
+            requiredInStep = manager.Required;
+            placedTotal = manager.Total;
+            elapsed = manager.Elapsed;
+            // Stages already finished in this round were revealed when they happened; only later completions may open a new card.
+            revealedStage = placedTotal <= 0 ? 0 : placedTotal <= 4 ? 1 : Mathf.Min(5, placedTotal - 3);
+            Render();
+        }
+
         void ShowOpening()
         {
             successShowing = false;
+            revealedStage = 0;
             hintStageShown = 0;
             view = View.Opening;
             step = 1;
@@ -297,9 +340,14 @@ namespace Workshop.Assembly
             int completed = WorkshopKnowledge.CompletedStage(total);
             if (completed >= 1 && completed <= 5)
             {
-                successShowing = true;
-                successStage = completed;
-                successUntil = Time.unscaledTime + SuccessSeconds;
+                // First reveal only. Duplicate or stale progress for a stage already celebrated never reopens its card.
+                if (completed > revealedStage)
+                {
+                    revealedStage = completed;
+                    successShowing = true;
+                    successStage = completed;
+                    successUntil = Time.unscaledTime + SuccessSeconds;
+                }
             }
             else
             {
@@ -401,7 +449,8 @@ namespace Workshop.Assembly
         {
             reset.gameObject.SetActive(true);
             Show(order);
-            progress.text = $"第 {step}/6 步　 本步 {placedInStep}/{requiredInStep}　 已装 {placedTotal}/9";
+            // The card celebrates the stage that just finished, not the work order that has already advanced past it.
+            progress.text = $"已完成 {successStage}/6 步　 已装 {placedTotal}/9";
             SetDots();
             var entry = WorkshopKnowledge.Entries[successStage - 1];
             stage.text = WorkshopKnowledge.SuccessHeading;
@@ -421,7 +470,8 @@ namespace Workshop.Assembly
             SetDots();
             bool hintOn = hintStageShown == step;
             LayoutCard(false, hintOn);
-            instruction.text = entry.Question;
+            // During a race the stage prompt is redrawn without any component name; the stage number, counts and requested hint stay available.
+            instruction.text = entry.RacePrompt;
             knowledge.gameObject.SetActive(hintOn);
             knowledge.text = hintOn ? "提示：" + entry.Hint : "";
         }

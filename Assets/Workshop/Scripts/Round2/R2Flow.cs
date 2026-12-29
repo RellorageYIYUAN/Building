@@ -168,6 +168,8 @@ namespace Workshop.Round2
         {
             get
             {
+                // An accepted trip owns the round until it lands or fails, including a click that was already queued.
+                if (travelPending || (bound && port != null && port.TravelBusy)) return true;
                 if (area != R2Area.Court) return true;
                 if (mode == R2Mode.None) return moreOpen;
                 if (mode == R2Mode.Race) return racePhase != RacePhase.Timing;
@@ -356,7 +358,17 @@ namespace Workshop.Round2
             bound = true;
             area = port.Area;
             if (area == R2Area.Hall && inspection == InspectPhase.None) inspection = InspectPhase.Overview;
-            if (area == R2Area.Gate) gateOpen = false;
+            // Bind and rebind read the world's live state instead of assuming a closed gate or an idle trip.
+            gateOpen = port.GateOpen;
+            travelPending = port.TravelBusy;
+            if (travelPending) ShowPendingTravel();
+        }
+
+        void ShowPendingTravel()
+        {
+            if (travelDestination == R2Area.Gate) resultMessage = "正在前往宫门…";
+            else if (area == R2Area.Gate) gateNotice = "正在返回工坊…";
+            else if (area == R2Area.Hall) travelNotice = "正在返回工坊…";
         }
 
         void UnbindPort()
@@ -627,6 +639,7 @@ namespace Workshop.Round2
             if (suppressEvents) return;
             area = destination;
             travelPending = false;
+            gateOpen = port != null && port.GateOpen;
             travelNotice = "";
             gateNotice = "";
             hallMessage = "";
@@ -855,9 +868,7 @@ namespace Workshop.Round2
             }
             travelPending = true;
             travelDestination = destination;
-            if (destination == R2Area.Gate) resultMessage = "正在前往宫门…";
-            else if (area == R2Area.Gate) gateNotice = "正在返回工坊…";
-            else if (area == R2Area.Hall) travelNotice = "正在返回工坊…";
+            ShowPendingTravel();
             Refresh();
         }
 
@@ -1244,9 +1255,12 @@ namespace Workshop.Round2
             Refresh();
         }
 
+        // True while the passed inspection is temporarily showing its faulty sample; the hold button uses it to ignore stale releases.
+        public bool IsCompareHeld => holdComparing;
+
         public void PressCompareHold()
         {
-            if (area != R2Area.Hall || inspection != InspectPhase.Passed || holdComparing || port == null) return;
+            if (area != R2Area.Hall || inspection != InspectPhase.Passed || holdComparing || travelPending || port == null) return;
             holdComparing = true;
             port.SetInspectionFault(true);      // shows the faulty sample again; never changes the verdict or the reward
         }
@@ -1261,6 +1275,7 @@ namespace Workshop.Round2
         void OnRepairFrame()
         {
             if (area != R2Area.Hall || inspection != InspectPhase.Method || holdComparing || travelPending) return;
+            travelNotice = "";      // a new answer replaces an older travel error instead of being hidden behind it
             hallMessage = "额枋横连柱头，位于斗栱之下，并不直接托住外伸的屋檐。";
             Refresh();
         }
@@ -1268,6 +1283,7 @@ namespace Workshop.Round2
         void OnRepairRidge()
         {
             if (area != R2Area.Hall || inspection != InspectPhase.Method || holdComparing || travelPending) return;
+            travelNotice = "";
             hallMessage = "正脊在屋顶最高处封护两坡交汇，并不承托檐下。";
             Refresh();
         }
@@ -1285,8 +1301,8 @@ namespace Workshop.Round2
         void PickInspection(string id)
         {
             if (holdComparing || inspection != InspectPhase.Locate || travelPending) return;
-            if (id == "Pillar_01") { hallMessage = "柱子还在，往柱头上方看"; Refresh(); }
-            else if (id == "Roof_01") { hallMessage = "瓦面完好，请看看檐口下面"; Refresh(); }
+            if (id == "Pillar_01") { travelNotice = ""; hallMessage = "柱子还在，往柱头上方看"; Refresh(); }
+            else if (id == "Roof_01") { travelNotice = ""; hallMessage = "瓦面完好，请看看檐口下面"; Refresh(); }
             else if (id == "Bracket_01") { inspection = InspectPhase.Method; hallMessage = ""; travelNotice = ""; Refresh(); }
         }
 
@@ -1316,6 +1332,7 @@ namespace Workshop.Round2
                     : locate ? "这是待验副样。檐下有一处承托缺口，请先指出异常位置。"
                     : method ? "位置找对了！请选择一种修法，补回檐下的承托。"
                     : "验收通过 · 檐下承托已恢复";
+            // Travel status and answer feedback share this caption. Each new answer clears a stale travel error above, so the newest feedback always wins.
             if (hallFeedback) hallFeedback.text = string.IsNullOrEmpty(travelNotice) ? hallMessage : travelNotice;
             SetActive(repairFrame, method);
             SetActive(repairRidge, method);

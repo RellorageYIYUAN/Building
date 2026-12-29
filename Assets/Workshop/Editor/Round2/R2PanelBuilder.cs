@@ -138,6 +138,59 @@ namespace Workshop.Round2.Editor
 
         static Color32 Rgb(byte r, byte g, byte b, byte a = 255) => new Color32(r, g, b, a);
 
+        // Derives the disabled plate from the delivered Normal art: same silhouette, 9-slice border and transparency,
+        // but desaturated to neutral grey and softened so it cannot be mistaken for an available jade/red button.
+        static Sprite DisabledSprite(string style)
+        {
+            string sourcePath = UiFolder + style + "_Normal.png";
+            string rel = PlaceholderFolder + style + "_Disabled.png";
+            Require(File.Exists(sourcePath), "Missing button art " + sourcePath);
+            Vector4 border = Vector4.zero;
+            if (AssetImporter.GetAtPath(sourcePath) is TextureImporter sourceImporter) border = sourceImporter.spriteBorder;
+            var source = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
+            Texture2D output = null;
+            try
+            {
+                Require(source.LoadImage(File.ReadAllBytes(sourcePath)), "Cannot decode " + sourcePath);
+                output = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false, false);
+                var pixels = source.GetPixels32();
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    var c = pixels[i];
+                    float luma = 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+                    byte grey = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(luma, 118f, 0.85f)), 0, 255);
+                    pixels[i] = new Color32(grey, grey, grey, (byte)Mathf.RoundToInt(c.a * 0.74f));
+                }
+                output.SetPixels32(pixels);
+                output.Apply(false, false);
+                File.WriteAllBytes(rel, output.EncodeToPNG());
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(source);
+                if (output) UnityEngine.Object.DestroyImmediate(output);
+            }
+            AssetDatabase.ImportAsset(rel, ImportAssetOptions.ForceUpdate);
+            var importer = AssetImporter.GetAtPath(rel) as TextureImporter;
+            Require(importer != null, "Cannot import disabled plate " + rel);
+            if (importer.textureType != TextureImporterType.Sprite || importer.spriteImportMode != SpriteImportMode.Single ||
+                importer.mipmapEnabled || !importer.alphaIsTransparency || importer.isReadable ||
+                importer.textureCompression != TextureImporterCompression.Uncompressed || importer.spriteBorder != border)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.mipmapEnabled = false;
+                importer.alphaIsTransparency = true;
+                importer.isReadable = false;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.spriteBorder = border;
+                importer.SaveAndReimport();
+            }
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(rel);
+            Require(sprite != null, "Cannot load disabled plate " + rel);
+            return sprite;
+        }
+
         static Sprite CodexPlaceholder(int index)
         {
             string name = new[] { "Codex_Base", "Codex_Pillar", "Codex_Frame", "Codex_Bracket", "Codex_Roof", "Codex_Ridge" }[index];
@@ -162,6 +215,9 @@ namespace Workshop.Round2.Editor
         static void BuildPlaceholders()
         {
             for (int i = 0; i < 6; i++) CodexPlaceholder(i);
+            // Finish every asset import before the in-memory panel root exists; importing mid-build invalidates its component script references.
+            DisabledSprite("ButtonJade");
+            DisabledSprite("ButtonRed");
 
             Art("BadgeLocked", 128, 128, (x, y) =>
             {
@@ -417,7 +473,11 @@ namespace Workshop.Round2.Editor
             state.highlightedSprite = UiSprite(style + "_Highlighted");
             state.pressedSprite = UiSprite(style + "_Pressed");
             state.selectedSprite = UiSprite(style + "_Highlighted");
-            state.disabledSprite = UiSprite(style + "_Normal");
+            // SpriteSwap ignores tint colors, so a disabled control needs its own neutral-grey plate to read as unavailable.
+            // Both plates were generated and imported by BuildPlaceholders before the panel root was created.
+            var disabledPlate = AssetDatabase.LoadAssetAtPath<Sprite>(PlaceholderFolder + style + "_Disabled.png");
+            Require(disabledPlate != null, "Missing disabled plate for " + style);
+            state.disabledSprite = disabledPlate;
             button.spriteState = state;
             var colors = button.colors;
             colors.normalColor = White;
@@ -640,7 +700,7 @@ namespace Workshop.Round2.Editor
             Label(p, "Title", "看样 10 秒", 0, 238, 900, 108, 76, 48, Ink, TextAnchor.MiddleCenter, true);
             Label(p, "Subtitle", "看清九件的位置、方向与叠放次序。", 0, 156, 920, 60, 42, 28, Brown);
             countdown = Label(p, "Countdown", "10", 0, 20, 900, 200, 150, 72, Brown, TextAnchor.MiddleCenter, true);
-            Label(p, "Note", "时间一到，参照与讲解将收起，计时钟从首件开始。", 0, -118, 920, 72, 42, 28, Ink);
+            Label(p, "Note", "时间一到，参照与讲解将收起，看样结束即开始计时。", 0, -118, 920, 72, 42, 28, Ink);
             previewCancel = Make("RacePreviewCancel", p, "取消看样", 0, -252, 400, 112, false, 52, 30);
             preview = p.gameObject;
 

@@ -18,6 +18,12 @@ namespace Workshop.Assembly
         readonly Dictionary<string, BuildSocket> slotsById = new(StringComparer.Ordinal);
         readonly Dictionary<BuildSocket, BuildPiece> occupied = new();
         readonly Dictionary<BuildPiece, BuildSocket> installed = new();
+        // Active-hint feedback on piece renderers only. Per-renderer property blocks keep shared materials and display copies untouched.
+        readonly List<Renderer> highlighted = new();
+        MaterialPropertyBlock hintBlock;
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
+        static readonly Color PieceHintColor = new(1.8f, 0.95f, 0.13f, 1f);
 
         public event Action<int, int, int, int> ProgressChanged;
         public event Action<float> Completed;
@@ -116,6 +122,7 @@ namespace Workshop.Assembly
             if (!Building) Elapsed = (float)(Time.timeAsDouble - started);
             if (!Building || slot.Kind != Stage) hints = false;
             foreach (var target in slots) RefreshHint(target);
+            RefreshPieceHints();
             if (feedback && seated) feedback.PlayOneShot(seated);
             ProgressChanged?.Invoke((int)Stage + 1, InStep, Required, Total);
             // An event subscriber may synchronously reset the round.
@@ -137,6 +144,44 @@ namespace Workshop.Assembly
             if (!Building || hints) return;
             hints = true;
             foreach (var slot in slots) RefreshHint(slot);
+            RefreshPieceHints();
+        }
+
+        // Withdraws the active hint only (for example when the owning UI is disabled). Socket hover feedback stays with the socket.
+        public void DismissHint()
+        {
+            hints = false;
+            if (slots != null) foreach (var slot in slots) if (slot) RefreshHint(slot);
+            RefreshPieceHints();
+        }
+
+        // Lights each loose, grabbable piece of the current stage independently of which slot will finally hold it.
+        void RefreshPieceHints()
+        {
+            ClearPieceHints();
+            if (!Building || !hints || pieces == null) return;
+            hintBlock ??= new MaterialPropertyBlock();
+            hintBlock.Clear();
+            hintBlock.SetTexture(BaseMapId, Texture2D.whiteTexture);
+            hintBlock.SetColor(BaseColorId, PieceHintColor);
+            foreach (var piece in pieces)
+            {
+                if (!piece || piece.Kind != Stage || installed.ContainsKey(piece)) continue;
+                if (!piece.isActiveAndEnabled || !piece.gameObject.activeInHierarchy) continue;
+                if (!piece.Grab || !piece.Grab.enabled) continue;
+                foreach (var target in piece.GetComponentsInChildren<Renderer>(false))
+                {
+                    if (!target || !target.enabled) continue;
+                    target.SetPropertyBlock(hintBlock);
+                    highlighted.Add(target);
+                }
+            }
+        }
+
+        void ClearPieceHints()
+        {
+            foreach (var target in highlighted) if (target) target.SetPropertyBlock(null);
+            highlighted.Clear();
         }
 
         public void RecallLoosePieces()
@@ -162,6 +207,7 @@ namespace Workshop.Assembly
                 occupied.Clear();
                 installed.Clear();
                 foreach (var slot in slots) RefreshHint(slot);
+                RefreshPieceHints();
                 started = Elapsed = 0;
                 ResetPerformed?.Invoke();
             }

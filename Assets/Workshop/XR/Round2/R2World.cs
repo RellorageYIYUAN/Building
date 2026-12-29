@@ -36,7 +36,9 @@ namespace Workshop.Round2
         bool[] wasEnabled;
         bool race, building, ordinaryComplete, inReset;
         R2Desk desk;
-        public R2Area Area => travel.Area;
+        public R2Area Area => travel ? travel.Area : R2Area.Court;
+        public bool GateOpen => travel && travel.GateOpen;
+        public bool TravelBusy => travel && travel.TravelBusy;
 
         public void Configure(WorkshopAssembly owner, R2Exhibits models, R2Travel routes, R2Lighting sun)
         {

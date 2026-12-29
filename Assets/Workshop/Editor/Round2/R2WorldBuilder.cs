@@ -218,6 +218,8 @@ namespace Workshop.Integration.Editor
                 !root.Find("Visit").gameObject.activeSelf && root.Find("Desk") &&
                 root.GetComponentsInChildren<XRGrabInteractable>(true).Length == 0 &&
                 root.GetComponentsInChildren<XRSocketInteractor>(true).Length == 0, "Invalid R2 hierarchy.");
+            R2GateBuilder.ValidateBinding(root.GetComponentInChildren<R2Gate>(true));
+            R2ExhibitBuilder.ValidateInspection(root.Find("Visit/WalkAndInspect/Inspection"));
             var pads = root.GetComponentsInChildren<R2Landing>(true);
             Require(pads.Length == 3 && pads.All(p => p.interactionLayers.value == WorkshopRig.TeleportMask &&
                 p.teleportationProvider && !p.isActiveAndEnabled && p.GetComponentInChildren<Collider>(true)),
@@ -230,9 +232,17 @@ namespace Workshop.Integration.Editor
                 Require(root.Find("Anchors/" + name).lossyScale == Vector3.one, "Scaled UI anchor " + name);
 
             using var api = new SerializedObject(world.GetComponent<R2World>());
+            using var routes = new SerializedObject(world.GetComponent<R2Travel>());
+            Require(api.FindProperty("travel").objectReferenceValue == routes.targetObject &&
+                routes.FindProperty("gate").objectReferenceValue == root.GetComponentInChildren<R2Gate>(true),
+                "Travel status must come from this scene's gate and R2Travel.");
             using var models = new SerializedObject(world.GetComponent<R2Exhibits>());
             using var light = new SerializedObject(world.GetComponentInChildren<R2Lighting>());
             var shades = light.FindProperty("lanterns");
+            if (File.Exists(NightPath))
+                Require(light.FindProperty("night").objectReferenceValue is Material night &&
+                    AssetDatabase.GetAssetPath(night) == NightPath && night.IsKeywordEnabled("_EMISSION"),
+                    "Check the LanternNight material binding and URP emission after reloading.");
             Require(api.FindProperty("assembly").objectReferenceValue == assembly.GetComponent<WorkshopAssembly>() &&
                 models.FindProperty("reference").objectReferenceValue is Transform reference &&
                 reference && reference.name == "AssemblyRoot" && reference.IsChildOf(yard) &&
@@ -248,6 +258,15 @@ namespace Workshop.Integration.Editor
                 var camera = WorkshopGenerator.Root(scene, "WorkshopPlayer").GetComponentInChildren<Camera>();
                 Require(canvas && canvas.worldCamera == camera && panel.GetComponent<TrackedDeviceGraphicRaycaster>() &&
                     panel.GetComponent<GraphicRaycaster>(), "Check both R2Panel raycasters and the XR camera.");
+                var flow = panel.GetComponents<MonoBehaviour>().SingleOrDefault(c => c && c.GetType().Name == "R2Flow");
+                Require(flow && flow.isActiveAndEnabled, "Missing or inactive R2Flow on the production panel.");
+                using var binding = new SerializedObject(flow);
+                Require(binding.FindProperty("world")?.objectReferenceValue == api.targetObject &&
+                    binding.FindProperty("xrCamera")?.objectReferenceValue == camera &&
+                    binding.FindProperty("courtUI")?.objectReferenceValue == root.Find("Anchors/CourtUI") &&
+                    binding.FindProperty("gateUI")?.objectReferenceValue == root.Find("Anchors/GateUI") &&
+                    binding.FindProperty("hallUI")?.objectReferenceValue == root.Find("Anchors/HallUI"),
+                    "R2Panel must reference the current world, camera and all three anchors.");
             }
         }
     }

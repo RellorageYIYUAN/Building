@@ -16,6 +16,8 @@ namespace Workshop.Round2
 
         public R2Area Area { get; private set; }
         public bool Busy { get; private set; }
+        public bool GateOpen => gate && gate.IsPassable;
+        public bool TravelBusy => Busy;
         public event Action<R2Area> Arrived;
         public event Action<R2Area> TravelFailed;
         public event Action<bool> GatePassable;
@@ -49,7 +51,15 @@ namespace Workshop.Round2
         void OnDisable()
         {
             if (gate) gate.PassableChanged -= GateChanged;
-            if (Busy) Finish(AtDestination());
+            if (!Busy) return;
+            // On scene unload the other roots can already be gone. Don't reactivate
+            // their pads or notify a panel that is itself being destroyed.
+            if (!gameObject.scene.isLoaded || !courtPads || !visit || !hallPads || !hallUI || !gate)
+            {
+                Busy = returnPending = false;
+                return;
+            }
+            Finish(AtDestination());
         }
 
         void GateChanged(bool open)

@@ -30,11 +30,40 @@ namespace Workshop.Integration.Editor
             var visual = shell ? shell.transform.Find("PalaceGate") : null;
             // Reuse the shell on regeneration. A delivered gate replaces the blockout
             // with a nested prefab and keeps B's mesh and material links intact.
-            if (!visual || PrefabUtility.GetCorrespondingObjectFromSource(visual.gameObject) != art)
+            if (!shell)
                 shell = BuildShell(art);
+            else
+            {
+                Require(visual, "Gate shell has lost its visual. Restore its source before regenerating.");
+                if (PrefabUtility.GetCorrespondingObjectFromSource(visual.gameObject) != art)
+                {
+                    Require(art && visual.Find("LeafPivot/Leaf/Ring/Arc0") && visual.Find("LeafPivot/Leaf/PushPlate") &&
+                        !PrefabUtility.IsPartOfPrefabInstance(visual),
+                        "Only the generated gate blockout can be replaced. Check the existing nested PalaceGate.");
+                    shell = BuildShell(art);
+                }
+            }
 
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(shell, parent);
             return instance.GetComponent<R2Gate>();
+        }
+
+        internal static void ValidateBinding(R2Gate gate)
+        {
+            var visual = gate.transform.Find("PalaceGate");
+            Require(visual, "Missing PalaceGate visual.");
+            Validate(visual);
+            var pivot = visual.Find("LeafPivot");
+            using var data = new SerializedObject(gate);
+            Require(data.FindProperty("leafPivot").objectReferenceValue == pivot &&
+                pivot.Find("LeafCollision")?.GetComponent<BoxCollider>() && gate.colliders.Count == 2,
+                "Gate interaction or leaf collision detached from the hinge.");
+            foreach (var name in new[] { "HandleAnchor", "PushAnchor" })
+                Require(gate.colliders.Count(c => c is SphereCollider && c.transform.parent == pivot.Find(name) &&
+                    c.transform.localPosition == Vector3.zero) == 1, "Check the moving grip on " + name);
+            if (File.Exists(ArtPath))
+                Require(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(visual.gameObject) == ArtPath,
+                    "Delivered PalaceGate is not linked to Gate.prefab. Regenerate Workshop.");
         }
 
         static GameObject BuildShell(GameObject art)
@@ -46,7 +75,14 @@ namespace Workshop.Integration.Editor
                 var visual = art ? ((GameObject)PrefabUtility.InstantiatePrefab(art, root.transform)).transform
                                  : Blockout(root.transform);
                 var pivot = visual.Find("LeafPivot");
-                Box(root.transform, "LeftPost", new(-.89f, 1.30f, 0), new(.18f, 2.60f, .18f));
+                if (art)
+                {
+                    // B's jamb is recessed 64 mm on the hall side of the hinge.
+                    // A single 180 mm box cuts through the swinging leaf from 27°.
+                    Box(root.transform, "LeftPost", new(-.89f, 1.30f, -.045f), new(.18f, 2.60f, .09f));
+                    Box(root.transform, "LeftPostRear", new(-.922f, 1.30f, .045f), new(.116f, 2.60f, .09f));
+                }
+                else Box(root.transform, "LeftPost", new(-.89f, 1.30f, 0), new(.18f, 2.60f, .18f));
                 Box(root.transform, "RightPost", new(.89f, 1.30f, 0), new(.18f, 2.60f, .18f));
                 Box(root.transform, "Lintel", new(0, 2.71f, 0), new(1.96f, .22f, .22f));
                 Box(pivot, "LeafCollision", new(.80f, 1.30f, 0), new(1.56f, 2.54f, .08f));
