@@ -85,6 +85,7 @@ namespace Workshop.Integration.Editor
                 Undo.RegisterCreatedObjectUndo(staging, Operation);
                 BindUI(ui, camera, manager, sign);
                 if (!create) Undo.DestroyObjectImmediate(old[0]);
+                R2WorldBuilder.Rebind(marker, reference, camera);
                 Require(manual && manual.localToWorldMatrix == snapshot, "ManualDecor changed.");
                 ValidateScene(scene);
                 EditorSceneManager.MarkSceneDirty(scene);

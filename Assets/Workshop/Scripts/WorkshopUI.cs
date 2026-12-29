@@ -3,6 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.UI;
+using Workshop.Round2;
 
 namespace Workshop.Assembly
 {
@@ -19,19 +20,27 @@ namespace Workshop.Assembly
         [SerializeField] Image[] dots;
         [SerializeField] Sprite empty, filled;
         Font regular, headline;
-        static readonly string[] Names = { "安台基", "立朱柱", "连四柱", "架斗栱", "盖重檐顶", "安正脊" };
-        static readonly string[] Tasks =
-        {
-            "取左架的石座，对准案心放下。", "把四根朱柱分别立在台基四角。",
-            "哪一件能把四根柱子横向连起来？", "把成组的斗栱放在额枋上。",
-            "放上黄瓦屋顶，让两层屋檐向外挑。", "将正脊和两端的正吻安在屋顶。"
-        };
-        static readonly string[] Notes =
-        {
-            "台基托起整座殿宇，也标出了柱子的位置。", "柱子支撑上部构架，四根柱子可以互换。",
-            "看右架，找一件能连起四个柱头的构件。", "额枋连起柱头，斗栱向外出挑承托屋檐。",
-            "重檐有上下两层屋檐，脊饰留到最后。", "正脊沿屋顶最高处横贯，两端饰以正吻。"
-        };
+
+        // Round 2 wiring. The first-round Configure signature and events are unchanged.
+        enum View { Opening, Order, Result }
+        const float SuccessSeconds = 5f;
+        R2Flow flow;
+        bool flowSubscribed;
+        Canvas canvas;
+        CanvasGroup group;
+        bool beginRaycast = true, replayRaycast = true;
+        RectTransform orderCard, replayRect, resultCard;
+        Image orderCardImage, resultCardImage;
+        Sprite orderCardOriginal, successPlate, resultPlate;
+        Texture2D successTexture, resultTexture;
+        Text resultTitle, resultNote;
+        View view = View.Opening;
+        int step = 1, placedInStep, requiredInStep = 1, placedTotal;
+        float elapsed;
+        bool successShowing;
+        int successStage;
+        float successUntil;
+        int hintStageShown;
 
         public void Configure(BuildManager manager, Camera eventCamera, string projectTitle, string[] memberNames)
         {
@@ -49,7 +58,9 @@ namespace Workshop.Assembly
                 enabled = false;
                 return;
             }
-            var canvas = GetComponent<Canvas>();
+            canvas = GetComponent<Canvas>();
+            group = GetComponent<CanvasGroup>();
+            if (!group) group = gameObject.AddComponent<CanvasGroup>();
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.worldCamera = eventCamera;
             regular = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "SimHei", "PingFang SC", "Noto Sans CJK SC" }, 54);
@@ -61,6 +72,45 @@ namespace Workshop.Assembly
             string names = string.Join("　", (memberNames ?? Array.Empty<string>())
                 .Where(n => !string.IsNullOrWhiteSpace(n) && !n.Contains("待填")));
             members.text = names.Length == 0 ? "六步拼成一座殿宇" : names;
+
+            orderCard = ChildRect(order, "KnowledgeCard");
+            if (orderCard)
+            {
+                orderCardImage = orderCard.GetComponent<Image>();
+                if (orderCardImage) orderCardOriginal = orderCardImage.sprite;
+            }
+            successPlate = MakePlate(1000, 204, 26, out successTexture);
+            resultPlate = MakePlate(1000, 164, 24, out resultTexture);
+            replayRect = replay ? replay.GetComponent<RectTransform>() : null;
+            resultCard = ChildRect(result, "ResultCard");
+            if (resultCard)
+            {
+                resultCardImage = resultCard.GetComponent<Image>();
+                if (resultCardImage)
+                {
+                    resultCardImage.sprite = resultPlate;
+                    resultCardImage.type = Image.Type.Simple;
+                    resultCardImage.color = Color.white;
+                }
+            }
+            resultTitle = ChildText(result, "Title");
+            resultNote = ChildText(result, "Observe");
+            if (begin && begin.targetGraphic) beginRaycast = begin.targetGraphic.raycastTarget;
+            if (replay && replay.targetGraphic) replayRaycast = replay.targetGraphic.raycastTarget;
+        }
+
+        static RectTransform ChildRect(GameObject parent, string child)
+        {
+            if (!parent) return null;
+            var found = parent.transform.Find(child);
+            return found ? found.GetComponent<RectTransform>() : null;
+        }
+
+        static Text ChildText(GameObject parent, string child)
+        {
+            if (!parent) return null;
+            var found = parent.transform.Find(child);
+            return found ? found.GetComponent<Text>() : null;
         }
 
         void OnEnable()
@@ -69,10 +119,18 @@ namespace Workshop.Assembly
             manager.Completed += ShowResult;
             manager.ResetPerformed += ShowOpening;
             begin.onClick.AddListener(manager.StartBuild);
-            hint.onClick.AddListener(manager.ShowHint);
+            hint.onClick.AddListener(RequestHint);
             recall.onClick.AddListener(manager.RecallLoosePieces);
             reset.onClick.AddListener(manager.ResetBuild);
             replay.onClick.AddListener(Replay);
+            if (!flow)
+            {
+                var found = FindObjectsByType<R2Flow>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+                if (found.Length == 1) flow = found[0];
+            }
+            SubscribeFlow();
+            successShowing = false;
+            hintStageShown = 0;
             if (manager.Total == 9) ShowResult(manager.Elapsed);
             else if (manager.Building) ShowProgress((int)manager.Stage + 1, manager.InStep, manager.Required, manager.Total);
             else ShowOpening();
@@ -85,23 +143,230 @@ namespace Workshop.Assembly
             manager.Completed -= ShowResult;
             manager.ResetPerformed -= ShowOpening;
             begin.onClick.RemoveListener(manager.StartBuild);
-            hint.onClick.RemoveListener(manager.ShowHint);
+            hint.onClick.RemoveListener(RequestHint);
             recall.onClick.RemoveListener(manager.RecallLoosePieces);
             reset.onClick.RemoveListener(manager.ResetBuild);
             replay.onClick.RemoveListener(Replay);
+            UnsubscribeFlow();
         }
 
         void OnDestroy()
         {
+            UnsubscribeFlow();
             if (regular) Destroy(regular);
             if (headline) Destroy(headline);
+            if (successPlate) Destroy(successPlate);
+            if (resultPlate) Destroy(resultPlate);
+            if (successTexture) Destroy(successTexture);
+            if (resultTexture) Destroy(resultTexture);
         }
 
+        // Smooth parchment plates for long explanations. The ornate nine-slice stays on the short question/hint card.
+        static Sprite MakePlate(int w, int h, float radius, out Texture2D texture)
+        {
+            texture = new Texture2D(w, h, TextureFormat.RGBA32, false, false)
+            {
+                name = "WorkshopNotePlate", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear
+            };
+            var pixels = new Color32[w * h];
+            float halfW = w * 0.5f, halfH = h * 0.5f;
+            for (int y = 0; y < h; y++)
+            {
+                float v = y / (float)(h - 1);
+                var fill = Color32.Lerp(new Color32(255, 243, 214, 255), new Color32(255, 251, 238, 255), v);
+                for (int x = 0; x < w; x++)
+                {
+                    float qx = Mathf.Abs(x + 0.5f - halfW) - (halfW - radius);
+                    float qy = Mathf.Abs(y + 0.5f - halfH) - (halfH - radius);
+                    float outside = Mathf.Sqrt(Mathf.Max(qx, 0f) * Mathf.Max(qx, 0f) + Mathf.Max(qy, 0f) * Mathf.Max(qy, 0f));
+                    float distance = outside + Mathf.Min(Mathf.Max(qx, qy), 0f) - radius;
+                    if (distance > 0.7f) { pixels[y * w + x] = new Color32(0, 0, 0, 0); continue; }
+                    Color32 c = fill;
+                    if (distance > -4.8f) c = new Color32(24, 82, 86, 255);
+                    else if (distance > -7.2f) c = new Color32(206, 158, 76, 255);
+                    else if (distance > -8.6f) c = new Color32(255, 252, 240, 255);
+                    c.a = (byte)(Mathf.Clamp01(0.5f - distance) * 255f);
+                    pixels[y * w + x] = c;
+                }
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
+            var sprite = Sprite.Create(texture, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            sprite.name = "WorkshopNotePlate";
+            return sprite;
+        }
+
+        // ---------- pairing with the optional Round 2 panel ----------
+        void SubscribeFlow()
+        {
+            if (!flow) return;
+            flow.AttachUi(this);
+            if (flowSubscribed) return;
+            flow.ViewChanged += ApplyFlowState;
+            flowSubscribed = true;
+        }
+
+        void UnsubscribeFlow()
+        {
+            if (!flowSubscribed) return;
+            if (flow) flow.ViewChanged -= ApplyFlowState;
+            flowSubscribed = false;
+        }
+
+        // R2Flow calls this once in the scene; idempotent so repeated enable/rebind never adds a second listener.
+        public void AttachFlow(R2Flow owner)
+        {
+            if (!owner) return;
+            if (flow && flow != owner)
+            {
+                UnsubscribeFlow();
+                flow = owner;
+            }
+            flow = owner;
+            SubscribeFlow();
+            if (isActiveAndEnabled) ApplyFlowState();
+        }
+
+        public void DetachFlow(R2Flow owner)
+        {
+            if (!owner || flow != owner) return;
+            UnsubscribeFlow();
+            flow = null;
+            if (isActiveAndEnabled) ApplyFlowState();
+        }
+
+        void ApplyFlowState()
+        {
+            if (!isActiveAndEnabled || !manager) return;
+            Render();
+        }
+
+        // ---------- first-round events ----------
         void Replay()
         {
             if (manager.Total != 9) return;
             manager.ResetBuild();
             manager.StartBuild();
+        }
+
+        void RequestHint()
+        {
+            if (!manager) return;
+            manager.ShowHint();
+            if (flow) flow.NotifyHintPressed();      // R2Flow counts only during the timed race and only once per stage
+            if (!manager.Building) return;
+            hintStageShown = step;
+            successShowing = false;
+            Render();
+        }
+
+        void ShowOpening()
+        {
+            successShowing = false;
+            hintStageShown = 0;
+            view = View.Opening;
+            step = 1;
+            placedInStep = 0;
+            requiredInStep = 1;
+            placedTotal = 0;
+            elapsed = 0f;
+            foreach (var dot in dots) if (dot) dot.sprite = empty;
+            progress.text = summary.text = "";
+            if (knowledge) knowledge.gameObject.SetActive(false);
+            if (instruction) instruction.text = "";
+            Render();
+        }
+
+        void ShowProgress(int nextStep, int count, int required, int total)
+        {
+            int previousStep = step;
+            step = nextStep;
+            placedInStep = count;
+            requiredInStep = required;
+            placedTotal = total;
+            if (step != previousStep) hintStageShown = 0;
+
+            if (flow && flow.IsRaceMode)
+            {
+                // Racing uses the original BuildManager timer and HUD; answers and intermediate explanations stay hidden.
+                successShowing = false;
+                Render();
+                return;
+            }
+            view = View.Order;
+            int completed = WorkshopKnowledge.CompletedStage(total);
+            if (completed >= 1 && completed <= 5)
+            {
+                successShowing = true;
+                successStage = completed;
+                successUntil = Time.unscaledTime + SuccessSeconds;
+            }
+            else
+            {
+                // Start, the first three pillars: end any success card and immediately show the newest work order.
+                successShowing = false;
+            }
+            Render();
+        }
+
+        void ShowResult(float seconds)
+        {
+            if (flow && flow.IsRaceMode) return;     // racing results belong to R2Flow; never open the ordinary result popup
+            successShowing = false;
+            hintStageShown = 0;
+            view = View.Result;
+            elapsed = seconds;
+            Render();
+        }
+
+        void Update()
+        {
+            if (!successShowing) return;
+            if (Time.unscaledTime < successUntil) return;
+            successShowing = false;
+            if (view == View.Order && isActiveAndEnabled && !(flow && flow.IsRaceMode)) Render();
+        }
+
+        // ---------- rendering ----------
+        void Render()
+        {
+            if (!manager || !canvas) return;
+            if (flow && flow.IsRaceMode)
+            {
+                SetBlocked(false);
+                if (flow.IsRaceTiming)
+                {
+                    canvas.enabled = true;
+                    RenderRaceOrder();
+                }
+                else
+                {
+                    canvas.enabled = false;
+                }
+                return;
+            }
+            canvas.enabled = true;
+            SetBlocked(flow && flow.BlocksBaseInput);
+            switch (view)
+            {
+                case View.Opening:
+                    RenderOpening();
+                    break;
+                case View.Order:
+                    if (successShowing && successStage >= 1 && successStage <= 5) RenderSuccess();
+                    else RenderQuestion();
+                    break;
+                case View.Result:
+                    RenderResult();
+                    break;
+            }
+        }
+
+        void SetBlocked(bool blocked)
+        {
+            if (group) group.blocksRaycasts = !blocked;
+            if (begin && begin.targetGraphic) begin.targetGraphic.raycastTarget = blocked ? false : beginRaycast;
+            if (replay && replay.targetGraphic) replay.targetGraphic.raycastTarget = blocked ? false : replayRaycast;
         }
 
         void Show(GameObject page)
@@ -111,28 +376,156 @@ namespace Workshop.Assembly
             result.SetActive(page == result);
         }
 
-        void ShowOpening()
+        void RenderOpening()
         {
-            foreach (var dot in dots) dot.sprite = empty;
-            progress.text = summary.text = "";
+            reset.gameObject.SetActive(true);
             Show(opening);
         }
 
-        void ShowProgress(int step, int count, int required, int total)
+        void RenderQuestion()
         {
-            stage.text = Names[step - 1];
-            progress.text = $"第 {step}/6 步　 本步 {count}/{required}　 已装 {total}/9";
-            for (int i = 0; i < dots.Length; i++) dots[i].sprite = i < total ? filled : empty;
-            instruction.text = Tasks[step - 1];
-            knowledge.text = Notes[step - 1];
+            reset.gameObject.SetActive(true);
             Show(order);
+            var entry = WorkshopKnowledge.Entries[Mathf.Clamp(step, 1, WorkshopKnowledge.StageCount) - 1];
+            stage.text = entry.Title;
+            progress.text = $"第 {step}/6 步　 本步 {placedInStep}/{requiredInStep}　 已装 {placedTotal}/9";
+            SetDots();
+            bool hintOn = hintStageShown == step;
+            LayoutCard(false, hintOn);
+            instruction.text = entry.Question;
+            knowledge.gameObject.SetActive(hintOn);
+            knowledge.text = hintOn ? "提示：" + entry.Hint : "";
         }
 
-        void ShowResult(float seconds)
+        void RenderSuccess()
         {
-            int time = Mathf.FloorToInt(seconds);
-            summary.text = $"已装 9/9　　 用时 {time / 60:00}:{time % 60:00}";
+            reset.gameObject.SetActive(true);
+            Show(order);
+            progress.text = $"第 {step}/6 步　 本步 {placedInStep}/{requiredInStep}　 已装 {placedTotal}/9";
+            SetDots();
+            var entry = WorkshopKnowledge.Entries[successStage - 1];
+            stage.text = WorkshopKnowledge.SuccessHeading;
+            LayoutCard(true, false);
+            instruction.text = entry.Explanation;
+            knowledge.gameObject.SetActive(true);
+            knowledge.text = $"当前进度 {successStage}/6";
+        }
+
+        void RenderRaceOrder()
+        {
+            reset.gameObject.SetActive(false);       // withdrawal is R2Flow's timed "退赛", never the ordinary reset
+            Show(order);
+            var entry = WorkshopKnowledge.Entries[Mathf.Clamp(step, 1, WorkshopKnowledge.StageCount) - 1];
+            stage.text = "工匠竞速";                  // component names stay hidden until the race is over
+            progress.text = $"竞速中　 第 {step}/6 步　 已装 {placedTotal}/9";
+            SetDots();
+            bool hintOn = hintStageShown == step;
+            LayoutCard(false, hintOn);
+            instruction.text = entry.Question;
+            knowledge.gameObject.SetActive(hintOn);
+            knowledge.text = hintOn ? "提示：" + entry.Hint : "";
+        }
+
+        void SetDots()
+        {
+            for (int i = 0; i < dots.Length; i++) dots[i].sprite = i < placedTotal ? filled : empty;
+        }
+
+        void LayoutCard(bool success, bool withHint)
+        {
+            bool tall = success || withHint;
+            if (orderCard)
+            {
+                orderCard.anchoredPosition = new Vector2(0, tall ? -86f : -75f);
+                orderCard.sizeDelta = new Vector2(1000, tall ? 204f : 172f);
+            }
+            if (orderCardImage && successPlate)
+            {
+                orderCardImage.sprite = success ? successPlate : orderCardOriginal;
+                orderCardImage.type = success ? Image.Type.Simple : Image.Type.Sliced;
+                orderCardImage.color = Color.white;
+            }
+            var task = instruction.rectTransform;
+            var note = knowledge.rectTransform;
+            if (success)
+            {
+                task.anchoredPosition = new Vector2(0, -72f);
+                task.sizeDelta = new Vector2(940, 140);
+                Style(instruction, 27, 40);
+                note.anchoredPosition = new Vector2(0, -155f);
+                note.sizeDelta = new Vector2(930, 44);
+                Style(knowledge, 24, 34);
+            }
+            else if (withHint)
+            {
+                task.anchoredPosition = new Vector2(0, -53f);
+                task.sizeDelta = new Vector2(930, 86);
+                Style(instruction, 25, 36);
+                note.anchoredPosition = new Vector2(0, -131f);
+                note.sizeDelta = new Vector2(930, 90);
+                Style(knowledge, 24, 35);
+            }
+            else
+            {
+                task.anchoredPosition = new Vector2(0, -75f);
+                task.sizeDelta = new Vector2(930, 150);
+                Style(instruction, 26, 40);
+                note.anchoredPosition = new Vector2(0, -105f);
+                note.sizeDelta = new Vector2(904, 50.75f);
+                Style(knowledge, 21, 35);
+            }
+        }
+
+        void RenderResult()
+        {
+            reset.gameObject.SetActive(true);
             Show(result);
+            int time = Mathf.FloorToInt(elapsed);
+            if (resultTitle) resultTitle.text = WorkshopKnowledge.SuccessHeading;
+            summary.text = $"已装 9/9　用时 {time / 60:00}:{time % 60:00}　当前进度 6/6";
+            if (resultNote) resultNote.text = WorkshopKnowledge.Entries[5].Explanation;
+            // Complete page carries the sixth knowledge card together with 9/9 and the elapsed time.
+            if (resultTitle)
+            {
+                var rt = resultTitle.rectTransform;
+                rt.anchoredPosition = new Vector2(0, 72f);
+                rt.sizeDelta = new Vector2(900, 124);
+                Style(resultTitle, 56, 88);
+            }
+            var sum = summary.rectTransform;
+            sum.anchoredPosition = new Vector2(0, -8f);
+            sum.sizeDelta = new Vector2(930, 54);
+            Style(summary, 26, 42);
+            if (resultCard)
+            {
+                resultCard.anchoredPosition = new Vector2(0, -118f);
+                resultCard.sizeDelta = new Vector2(1000, 164);
+            }
+            if (resultNote)
+            {
+                var rt = resultNote.rectTransform;
+                rt.anchoredPosition = new Vector2(0, -118f);
+                rt.sizeDelta = new Vector2(940, 146);
+                Style(resultNote, 26, 40);
+            }
+            if (replayRect)
+            {
+                replayRect.anchoredPosition = new Vector2(0, -292f);
+                replayRect.sizeDelta = new Vector2(580, 144);
+            }
+        }
+
+        static void Style(Text label, int min, int max)
+        {
+            label.resizeTextForBestFit = true;
+            label.fontSize = max;
+            label.resizeTextMaxSize = max;
+            label.resizeTextMinSize = min;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            label.supportRichText = false;
+            label.lineSpacing = 1f;
         }
     }
 }
