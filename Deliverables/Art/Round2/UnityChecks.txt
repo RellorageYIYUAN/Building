@@ -1,0 +1,113 @@
+Unity 6000.7.1f1 | URP 17.7.0 | isolated project | Workshop.BArt.R2Studio.First
+[B2] Portal 80 triangles Center: (0.00, 1.41, 0.00), Extents: (0.98, 1.41, 0.11) draft=True
+[B2] Shutter 148 triangles Center: (0.80, 1.30, -0.04), Extents: (0.78, 1.27, 0.08) draft=True
+[B2] Knocker 1344 triangles Center: (0.00, 0.00, 0.00), Extents: (0.08, 0.08, 0.01) draft=True
+[B2] Rendered DraftClosed
+[B2] Rendered DraftOpen65
+[B2] Rendered DraftOpen95
+[B2] Transparent thumbnail Frame
+[B2] Sample PASS
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0
+
+Unity 6000.7.1f1 | URP 17.7.0 | isolated project | Workshop.BArt.R2Studio.Build
+[B2] Portal 10380 triangles Center: (0.00, 1.49, 0.00), Extents: (1.10, 1.49, 0.25) draft=False
+[B2] Shutter 9800 triangles Center: (0.80, 1.30, -0.02), Extents: (0.78, 1.27, 0.11) draft=False
+[B2] Knocker 1344 triangles Center: (0.00, 0.00, 0.00), Extents: (0.08, 0.08, 0.01) draft=False
+[B2] Hinge 0 deg grip (0.52000, 1.12000, -0.10000) push (0.30000, 1.12000, -0.05000) separation >= 20.00 mm
+[B2] Hinge -65 deg grip (-0.15151, 1.12000, 1.15407) push (-0.28980, 1.12000, 0.97581) separation >= 20.00 mm
+[B2] Hinge -95 deg grip (-0.81543, 1.12000, 1.32369) push (-0.84606, 1.12000, 1.10017) separation >= 15.91 mm
+[B2] PASS sweep n=951 minimum projected gap 14.661 mm, sampling margin 1.396 mm, grip drift 0.00000 mm. Foot/lintel 30 mm.
+[B2] Rendered GateClosed
+[B2] Rendered GateOpen65
+[B2] Rendered GateOpen95
+[B2] Rendered GatePlan
+[B2] Rendered Contact
+[B2] Rendered ContactAnchors
+[B2] Transparent thumbnail Frame
+[B2] Transparent thumbnail Base
+[B2] Transparent thumbnail Pillar
+[B2] Transparent thumbnail Bracket
+[B2] Transparent thumbnail Roof
+[B2] Transparent thumbnail Ridge
+[B2] Lamp mask silk=1116 excluded=18688 lit pixels=159840, dark geometry pixels=627206, bleed=0 (base level)
+[B2] Rendered LanternDay
+[B2] Rendered LanternNight
+[B2] Lamp day/night/day OK. One renderer, slot 0, no added lights.
+[B2] Formal assets PASS
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0
+
+Unity 6000.7.1f1 | URP 17.7.0 | isolated project | Workshop.BArt.R2Studio.Preview
+[B2] Hinge 0 deg grip (0.52000, 1.12000, -0.10000) push (0.30000, 1.12000, -0.05000) separation >= 20.00 mm
+[B2] Hinge -65 deg grip (-0.15151, 1.12000, 1.15407) push (-0.28980, 1.12000, 0.97581) separation >= 20.00 mm
+[B2] Hinge -95 deg grip (-0.81543, 1.12000, 1.32369) push (-0.84606, 1.12000, 1.10017) separation >= 15.91 mm
+[B2] PASS sweep n=951 minimum projected gap 14.661 mm, sampling margin 1.396 mm, grip drift 0.00000 mm. Foot/lintel 30 mm.
+[B2] Rendered GateClosed
+[B2] Rendered GateOpen65
+[B2] Rendered GateOpen95
+[B2] Rendered GatePlan
+[B2] Rendered Contact
+[B2] Rendered ContactAnchors
+[B2] Rendered LanternDay
+[B2] Rendered LanternNight
+[B2] Lamp day/night/day OK. One renderer, slot 0, no added lights.
+[B2] Rendered Codex
+[B2] PASS 9 single sprites. Thumbnail sizes 512, icons 128/128/256. Proof at 108, 72, 112 px.
+[B2] Rendered Entry
+[B2] Rendered Reach
+[B2] Rendered ThroughGate
+[B2] Rendered Inside
+[B2] Rendered Pillars
+[B2] Rendered Eaves
+[B2] Rendered Ceiling
+[B2] Base 7308 triangles, open edges 0
+[B2] Pillar 7604 triangles, open edges 0
+[B2] Frame 8380 triangles, open edges 0
+[B2] Bracket 29154 triangles, open edges 0
+[B2] Roof 51866 triangles, open edges 0
+[B2] Ridge 6368 triangles, open edges 0
+[B2] Six meshes: 110680 triangles. Stage has 133492 triangles
+[B2] Rendered Compare
+[B2] Rendered CompareEye
+[B2] Rendered LayersTop
+[B2] Rendered LayersBelow
+[B2] All visual verification checks PASS
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0
+
+Unity 6000.7.1f1 | URP 17.7.0 | isolated project | Workshop.BArt.R2Studio.Check
+[B2] Hinge 0 deg grip (0.52000, 1.12000, -0.10000) push (0.30000, 1.12000, -0.05000) separation >= 20.00 mm
+[B2] Hinge -65 deg grip (-0.15151, 1.12000, 1.15407) push (-0.28980, 1.12000, 0.97581) separation >= 20.00 mm
+[B2] Hinge -95 deg grip (-0.81543, 1.12000, 1.32369) push (-0.84606, 1.12000, 1.10017) separation >= 15.91 mm
+[B2] PASS sweep n=951 minimum projected gap 14.661 mm, sampling margin 1.396 mm, grip drift 0.00000 mm. Foot/lintel 30 mm.
+[B2] Rendered GateClosed
+[B2] Rendered GateOpen65
+[B2] Rendered GateOpen95
+[B2] Rendered GatePlan
+[B2] Rendered Contact
+[B2] Rendered ContactAnchors
+[B2] Rendered LanternDay
+[B2] Rendered LanternNight
+[B2] Lamp day/night/day OK. One renderer, slot 0, no added lights.
+[B2] Rendered Codex
+[B2] Rendered CodexDark
+[B2] PASS 9 single sprites. Thumbnail sizes 512, icons 128/128/256. Proof at 108, 72, 112 px.
+[B2] Rendered Entry
+[B2] Rendered Courtyard
+[B2] Rendered Reach
+[B2] Rendered ThroughGate
+[B2] Rendered Inside
+[B2] Rendered Pillars
+[B2] Rendered Eaves
+[B2] Rendered Ceiling
+[B2] Base 7308 triangles, open edges 0
+[B2] Pillar 7604 triangles, open edges 0
+[B2] Frame 8380 triangles, open edges 0
+[B2] Bracket 29154 triangles, open edges 0
+[B2] Roof 51866 triangles, open edges 0
+[B2] Ridge 6368 triangles, open edges 0
+[B2] Six meshes: 110680 triangles. Stage has 133492 triangles
+[B2] Rendered Compare
+[B2] Rendered CompareEye
+[B2] Rendered LayersTop
+[B2] Rendered LayersBelow
+[B2] All visual verification checks PASS
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0

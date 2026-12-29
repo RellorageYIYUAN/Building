@@ -1,0 +1,119 @@
+[
+  {
+    "name": "Codex_Base",
+    "size": 512,
+    "bounds": [
+      26,
+      150,
+      485,
+      361
+    ],
+    "soft": 1076,
+    "solid": 58941,
+    "center": 255
+  },
+  {
+    "name": "Codex_Pillar",
+    "size": 512,
+    "bounds": [
+      166,
+      26,
+      345,
+      485
+    ],
+    "soft": 1006,
+    "solid": 56318,
+    "center": 255
+  },
+  {
+    "name": "Codex_Frame",
+    "size": 512,
+    "bounds": [
+      26,
+      141,
+      485,
+      370
+    ],
+    "soft": 1682,
+    "solid": 42694,
+    "center": 0
+  },
+  {
+    "name": "Codex_Bracket",
+    "size": 512,
+    "bounds": [
+      26,
+      158,
+      485,
+      353
+    ],
+    "soft": 2248,
+    "solid": 33830,
+    "center": 0
+  },
+  {
+    "name": "Codex_Roof",
+    "size": 512,
+    "bounds": [
+      26,
+      180,
+      485,
+      331
+    ],
+    "soft": 1103,
+    "solid": 40260,
+    "center": 255
+  },
+  {
+    "name": "Codex_Ridge",
+    "size": 512,
+    "bounds": [
+      26,
+      214,
+      485,
+      297
+    ],
+    "soft": 969,
+    "solid": 15407,
+    "center": 0
+  },
+  {
+    "name": "BadgeLocked",
+    "size": 128,
+    "bounds": [
+      18,
+      7,
+      109,
+      110
+    ],
+    "soft": 549,
+    "solid": 6591,
+    "center": 153
+  },
+  {
+    "name": "MarkerNeutral",
+    "size": 128,
+    "bounds": [
+      3,
+      3,
+      124,
+      124
+    ],
+    "soft": 825,
+    "solid": 3372,
+    "center": 0
+  },
+  {
+    "name": "SealPassed",
+    "size": 256,
+    "bounds": [
+      7,
+      7,
+      248,
+      248
+    ],
+    "soft": 902,
+    "solid": 46664,
+    "center": 255
+  }
+]
