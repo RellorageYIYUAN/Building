@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>斗栱重拓扑对照 · 紫禁营造师</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6f1;color:#193635;font:16px/1.65 "Microsoft YaHei","PingFang SC",sans-serif}
+main{max-width:1100px;padding:28px 22px 52px;margin:auto}
+header{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #b6c4bd;margin-bottom:24px;padding-bottom:12px;font-size:14px}
+small,header{color:#54716d}
+h1,h2,p{margin:0 0 12px}h1{font-size:clamp(25px,4vw,36px);font-weight:650}h2{font-size:22px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
+button{font:inherit;border:1px solid #b0bfba;background:transparent;color:inherit;cursor:pointer;padding:6px 13px;border-radius:6px}
+button[aria-pressed=true]{background:#125749;color:white;border-color:#125749}
+button:hover{border-color:#125749}
+figure{margin:0}
+#slider{position:relative;overflow:hidden;aspect-ratio:2;background:#edf0f2;border-radius:9px}
+#slider img{width:100%;position:absolute;inset:0}
+#b{clip-path:inset(0 0 0 var(--cut))}
+#divider{position:absolute;left:var(--cut);height:100%;width:2px;top:0;background:white;box-shadow:0 0 4px #13493966}
+#divider span{position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);width:38px;line-height:38px;border-radius:50%;color:white;background:#125749;text-align:center;font-size:21px}
+input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:ew-resize}
+#slider:focus-within{outline:2px solid #16594b}
+.lab{position:absolute;top:10px;background:#fcfcf9ed;padding:3px 11px;border-radius:4px;color:#183e39;font-size:14px}
+#left{left:10px}#right{right:10px}
+figcaption,.links{margin-top:10px;color:#345951}
+a{color:#116454;text-underline-offset:4px}
+section{padding-top:28px}
+#plate{padding:20px;background:white;border-radius:8px}
+#plate .head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+#plate h2{font-size:24px}
+#plate .list{display:grid;grid-template-columns:144px minmax(0,1fr);align-items:stretch;gap:10px}
+#plate img,section>img{width:100%;display:block}
+.names{display:grid;grid-template-rows:repeat(4,1fr);font-weight:600}
+.names div{display:flex;flex-direction:column;justify-content:center;border-top:1px solid #d3dfdc;font-size:17px}
+.names small{font-weight:400;font-size:14px}
+#plate p{margin:12px 0 0;color:#365752}
+.note{font-size:14px;color:#46625c;margin:10px 0}
+.links{display:flex;flex-wrap:wrap;gap:12px 24px}
+@media(max-width:650px){main{padding:14px 10px}body{font-size:14px}header{font-size:11px}#plate{padding:10px}#plate h2{font-size:18px}#plate .list{grid-template-columns:63px 1fr;gap:2px}.names div{font-size:11px}.names small{display:none}.lab{font-size:11px;padding:2px 6px}button{padding:5px 8px}#divider span{width:28px;line-height:28px}}
+</style>
+<main>
+<header><span>紫禁营造师　/　分工 B　/　斗栱</span><span>Meshy 7.5　·　Unity 6000.7.1f1</span></header>
+<h1>重拓扑保留了高模的遮挡</h1>
+<p>旧版下层不通。这次下层打开了，上层仍有遮挡，中央还多出一块悬空板。高模与重拓扑低模的 12 个检测点结果一致。</p>
+<nav id="pairs" aria-label="选择对比版本">
+<button aria-pressed="true">高模与低模</button><button aria-pressed="false">旧版与新版</button><button aria-pressed="false">移除悬空板前后</button>
+</nav>
+<figure>
+<div id="slider" style="--cut:50%">
+<img id="a" src="Unity/High.png" alt="Meshy 高模"><img id="b" src="Unity/Low.png" alt="Meshy 低模">
+<span id="divider"><span>↔</span></span><b class="lab" id="left">高模 · 1,895,018 面</b><b class="lab" id="right">低模 · 24,000 面</b>
+<input id="split" type="range" min="0" max="100" value="50" aria-label="拖动分界线对照两版模型">
+</div>
+<figcaption>左右拖动分界线，或用方向键调整。斜视图使用相同的 Unity 正交相机、光照和各模型的基础色贴图。</figcaption>
+</figure>
+<section>
+<div id="plate">
+<div class="head"><h2>斗栱开孔对照 · 正视</h2><small>Unity 正交投影　/　宽 507 mm　/　高 48 mm</small></div>
+<div class="list"><div class="names">
+<div>原始设计<small>两层均贯通</small></div>
+<div>旧版低模<small>24,000 三角面</small></div>
+<div>本次高模<small>1,895,018 三角面</small></div>
+<div>重拓扑低模<small>24,000 三角面</small></div>
+</div><img src="Unity/Front_Reference_Old_High_Low.png" alt="四组正交投影，旧版下层被封，高模与新低模上层被挡"></div>
+<p>浅色为贯通区域。旧版在下层缺口处连成一片，本次高模和低模在上层仅留下狭缝。</p>
+</div>
+<p class="note">正面每层测 4 处，侧面每层测 2 处。原始设计通过 12/12，旧版、高模和重拓扑低模均为 6/12。去掉悬空板后，中央贯通，外围仍为 6/12。<a href="Unity/Side_Reference_Old_High_Low.png">查看侧面</a>　<a href="openings.json">读取净宽数据</a></p>
+</section>
+<section><h2>俯视中央开口</h2>
+<img src="Unity/Top_Old_High_Low_ClearCenter.png" alt="从左到右依次为旧版、高模、低模、去掉中央板的低模">
+<p class="note">从左到右依次为旧版、高模、重拓扑低模、移除中央悬空板的低模。最后一版在本地去掉了 588 个三角面，保留全部外围网格及三张 PBR 贴图。</p></section>
+<section><h2>模型与记录</h2>
+<div class="links"><a href="Bracket_High/Bracket_High.glb">高模 GLB</a><a href="Bracket_Low24k/Bracket_Low24k.glb">低模 GLB</a><a href="Bracket_Low24k/Bracket_ClearCenter.glb">去板版 GLB</a><a href="Bracket_High/Bracket_High.fbx.zip">高模 FBX</a><a href="Bracket_Low24k/Bracket_Low24k.fbx.zip">低模 FBX</a><a href="README.md">试验说明</a></div></section>
+</main>
+<script>
+const pairs=[['High','Low','高模 · 1,895,018 面','低模 · 24,000 面'],['Original','Low','旧版 · 24,000 面','新版 · 24,000 面'],['Low','ClearCenter','低模 · 24,000 面','去板 · 23,412 面']];
+const el=id=>document.getElementById(id),buttons=[...document.querySelectorAll('#pairs button')];
+function slide(){el('slider').style.setProperty('--cut',el('split').value+'%')}
+el('split').oninput=slide;
+buttons.forEach((btn,i)=>btn.onclick=()=>{
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+  const [a,b,l,r]=pairs[i];
+  el('a').src='Unity/'+a+'.png';el('b').src='Unity/'+b+'.png';
+  el('left').textContent=el('a').alt=l;el('right').textContent=el('b').alt=r;
+  el('split').value=50;slide();
+});
+</script></html>

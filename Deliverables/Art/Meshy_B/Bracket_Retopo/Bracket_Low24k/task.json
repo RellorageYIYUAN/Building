@@ -1,0 +1,13 @@
+{
+  "part": "Bracket_Low24k",
+  "task_id": "01a2b81d-f619-7100-962c-b9de85e4e881",
+  "provider": "Meshy CN",
+  "tool": "remesh_model",
+  "created_utc": "2026-12-27T15:28:16.944Z",
+  "params": {
+    "task_id": "01a2b81c-282a-723b-bb77-f88d8ba81bac",
+    "topology": "triangle",
+    "target_polycount": 24000
+  },
+  "quoted_credits": 5
+}
