@@ -39,6 +39,7 @@ namespace Workshop.Round2.Editor
             await GateHallInspection();
             await RaceJourney();
             await FinalExchange();
+            await SecondRoundGuards();
             Debug.Log($"[R2] RULES_PASS checks={checks} ledger best=652/1 codex=6 resetReload=ok");
         }
 
@@ -87,6 +88,23 @@ namespace Workshop.Round2.Editor
             Check(WorkshopKnowledge.SuccessHeading == "营造成功！", "Unified success heading");
             Check(WorkshopKnowledge.CompletedStage(1) == 1 && WorkshopKnowledge.CompletedStage(4) == 0 &&
                   WorkshopKnowledge.CompletedStage(5) == 2 && WorkshopKnowledge.CompletedStage(9) == 6, "Completion thresholds");
+            // Timed-race prompts keep the ordinary questions intact but never name the component the player must recall.
+            string[] hiddenNames = { "台基", "立柱", "柱础", "额枋", "斗栱", "重檐", "屋顶", "正脊", "正吻" };
+            for (int i = 0; i < 6; i++)
+            {
+                var prompt = WorkshopKnowledge.Entries[i].RacePrompt;
+                Check(!string.IsNullOrWhiteSpace(prompt) && prompt.Length > 8, "Race prompt " + (i + 1) + " is written");
+                foreach (string name in hiddenNames)
+                    Check(!prompt.Contains(name, StringComparison.Ordinal), $"Race prompt {i + 1} must not name {name}: {prompt}");
+                Check(!prompt.Contains(WorkshopKnowledge.Entries[i].Title, StringComparison.Ordinal) &&
+                      !prompt.Contains(WorkshopKnowledge.Entries[i].CodexName, StringComparison.Ordinal), "Race prompt " + (i + 1) + " hides the stage title and codex name");
+                Check(!string.IsNullOrWhiteSpace(WorkshopKnowledge.Entries[i].Hint) && !string.IsNullOrWhiteSpace(WorkshopKnowledge.Entries[i].Explanation),
+                    "Active hint and explanation stay available for stage " + (i + 1));
+            }
+            Check(WorkshopKnowledge.Entries[0].Question == "雨后院子里积了水。先放哪一件，能让殿内地面高出庭院？" &&
+                  WorkshopKnowledge.Entries[1].Question.StartsWith("台基上有四个圆印", StringComparison.Ordinal) &&
+                  WorkshopKnowledge.Entries[5].Explanation.StartsWith("两片屋面在最高处相交，形成正脊", StringComparison.Ordinal), "Ordinary questions and explanations keep the original wording for the codex");
+            Pass("unit: race prompts hide component names while ordinary knowledge text is unchanged");
             Pass("unit: codex thresholds, race ledger, time bands, shared knowledge");
         }
 
@@ -111,6 +129,21 @@ namespace Workshop.Round2.Editor
             Only("OpeningPage", "TimeBar");
             Check(Btn("OpeningStudy").interactable && Btn("OpeningCodex").interactable, "Study and codex open at start");
             Check(!Btn("OpeningRace").interactable && !Btn("OpeningCompare").interactable, "Race and compare locked at start");
+            // P2/P3: SpriteSwap buttons must show a dedicated greyed plate when unavailable, not their Normal artwork again.
+            var swapButtons = root.GetComponentsInChildren<Button>(true).Where(b => b.transition == Selectable.Transition.SpriteSwap && b.targetGraphic is Image).ToArray();
+            Check(swapButtons.Length > 0 && swapButtons.All(b =>
+            {
+                var plate = (Image)b.targetGraphic;
+                var sprites = b.spriteState;
+                return plate.sprite && sprites.disabledSprite && sprites.disabledSprite != plate.sprite &&
+                       sprites.disabledSprite != sprites.highlightedSprite && sprites.disabledSprite != sprites.pressedSprite &&
+                       sprites.disabledSprite.name.EndsWith("_Disabled", StringComparison.Ordinal);
+            }), "Every SpriteSwap button uses its own dedicated disabled plate");
+            Check(!Btn("OpeningRace").interactable && ((Image)Btn("OpeningRace").targetGraphic).overrideSprite == Btn("OpeningRace").spriteState.disabledSprite,
+                "A locked entry currently renders the greyed disabled plate");
+            Check(Btn("OpeningStudy").interactable && ((Image)Btn("OpeningStudy").targetGraphic).overrideSprite != Btn("OpeningStudy").spriteState.disabledSprite ||
+                  ((Image)Btn("OpeningStudy").targetGraphic).overrideSprite == null,
+                "An available entry never renders the disabled plate");
             Check(LabelIn("OpeningPage", "OpeningHint").text.Contains("先完成一次营造"), "Locked explanation shown");
             Check(Mathf.Approximately(TimeSlider().value, 0.5f) && LabelIn("TimeBar", "TimeState").text == "时辰 · 午", "Initial noon");
             Check(mock.Area == R2Area.Court && mock.Desk == R2Desk.Normal && mock.ResetEvents == 0, "Mock at rest");
@@ -709,6 +742,214 @@ namespace Workshop.Round2.Editor
             Check(!flow.FirstClear && flow.UnlockedCards == 0 && !flow.HasBest && flow.BestTicks == 0 && flow.BestHints == 0, "Switch player clears codes, first clear and best");
             Check(!Btn("OpeningRace").interactable && !Btn("OpeningCompare").interactable && LabelIn("OpeningPage", "OpeningHint").text.Contains("先完成一次营造"), "After switch race/compare locked again");
             Pass("switch player clears codex, first clear, best; ordinary reset returns noon");
+        }
+
+        // ---------- second round: accepted travel, rebind, feedback, multi-pointer hold ----------
+        static async Task SecondRoundGuards()
+        {
+            mock.ClearLog();
+            mock.TravelDelay = .28f;
+            CompleteOrdinary();
+            await Frames(1);
+            Check(IsActive("ResultPage") && !flow.BlocksBaseInput && !flow.IsRaceMode, "Ordinary result with no extra page: base input is free");
+            int resets = mock.ResetEvents, progress = mock.ProgressEvents, completions = mock.CompletedEvents;
+            float elapsed = mock.LastElapsed;
+
+            // Accepted entry that later fails: blocked from the same frame, cannot be reset or re-requested, then retries from the original page.
+            mock.FailNextTravel = true;
+            Click("ResultEnterHall");
+            Check(mock.Busy && mock.LastTravelResult, "Gate entry accepted");
+            Check(flow.BlocksBaseInput, "BlocksBaseInput is already true in the frame travel is accepted");
+            Check(!Btn("ResultEnterHall").interactable && !Btn("ResultMore").interactable, "Round 2 result entries are disabled while pending");
+            Check(LabelIn("ResultPage", "ResultHint").text.Contains("正在前往宫门"), "Pending gate notice is shown");
+            for (int i = 0; i < 3; i++)
+            {
+                Btn("ResultEnterHall").onClick.Invoke();
+                Btn("ResultMore").onClick.Invoke();
+            }
+            Check(mock.Busy && Calls("TryTravel:Gate") == 1, "Repeated or interleaved entry clicks during pending never reach the world twice");
+            Check(IsActive("ResultPage") && !IsActive("MorePage") && flow.Mode == R2Flow.R2Mode.None, "Interleaved clicks cannot open another page while pending");
+            Check(mock.PlacedTotal == 9 && mock.OrdinaryComplete && mock.ResetEvents == resets && mock.ProgressEvents == progress &&
+                  mock.CompletedEvents == completions && Mathf.Approximately(mock.LastElapsed, elapsed), "Pending entry keeps 9/9 and the original elapsed time");
+            await WaitFor(() => !mock.Busy, 2f, "failed gate entry");
+            await Frames(1);
+            Check(flow.CurrentArea == R2Area.Court && IsActive("ResultPage") && !flow.BlocksBaseInput, "Failed entry stays on the result page and releases base input");
+            Check(LabelIn("ResultPage", "ResultHint").text == "前往宫门失败，请留在原处重试。", "Entry failure notice");
+            Check(Btn("ResultEnterHall").interactable && Btn("ResultMore").interactable, "Result entries are ready to retry after failure");
+            Pass("P1-1 accepted travel blocks base input same frame; interleaved clicks ignored; failure restores retry with score intact");
+
+            Click("ResultEnterHall");
+            Check(mock.Busy && flow.BlocksBaseInput, "Retry is accepted and blocks again");
+            await WaitFor(() => !mock.Busy && mock.Area == R2Area.Gate, 2f, "gate arrival after retry");
+            await Frames(2);
+            Check(flow.CurrentArea == R2Area.Gate && IsActive("GatePage") && flow.BlocksBaseInput && Btn("GateReturn").interactable,
+                "Gate reached with base input blocked and return available");
+
+            // Rebind reads the live world state instead of assuming the gate closed again.
+            flow.enabled = false;
+            await Frames(2);
+            flow.enabled = true;
+            await Frames(2);
+            Check(IsActive("GatePage") && LabelIn("GatePage", "Instruction").text == "靠近门环，握住向前推" && flow.BlocksBaseInput,
+                "Re-enabled panel with a closed gate keeps the closed instruction and stays locked");
+            flow.ConfigureOffline(mock, Camera.main, court, gate, hall);
+            await Frames(2);
+            Check(IsActive("GatePage") && LabelIn("GatePage", "Instruction").text == "靠近门环，握住向前推", "Live rebind with a closed gate keeps the closed instruction");
+            mock.RaiseGate(false);
+            await Frames(1);
+            Check(LabelIn("GatePage", "Instruction").text == "靠近门环，握住向前推", "Still below the opening threshold");
+            mock.RaiseGate(true);
+            await Frames(1);
+            Check(LabelIn("GatePage", "Instruction").text == "门已开，请选门内落点", "Pushed gate opens and updates the instruction");
+            flow.enabled = false;
+            await Frames(2);
+            flow.enabled = true;
+            await Frames(2);
+            Check(mock.GateOpen && flow.CurrentArea == R2Area.Gate && IsActive("GatePage") &&
+                  LabelIn("GatePage", "Instruction").text == "门已开，请选门内落点" && LabelIn("GatePage", "Subtext").text.Contains("门内落点已经开放") &&
+                  Btn("GateReturn").interactable, "Re-enabled panel reads the already open gate and keeps the open instruction");
+            flow.ConfigureOffline(mock, Camera.main, court, gate, hall);
+            await Frames(2);
+            Check(mock.GateOpen && IsActive("GatePage") && LabelIn("GatePage", "Instruction").text == "门已开，请选门内落点",
+                "Live rebind with an open gate keeps the open instruction without closing it again");
+            Check(mock.StepOnHallLanding(), "Open gate still accepts the hall landing after rebinds");
+            await Frames(2);
+            Check(flow.CurrentArea == R2Area.Hall && IsActive("HallPage") && flow.BlocksBaseInput && IsActive("TimeBar"), "Hall reached after open-gate rebinds");
+            Pass("P2 gate rebind keeps the open instruction from live world state; open gate still enters the hall");
+
+            // Inspection feedback: a new answer replaces a stale travel error, while the return entry stays available.
+            Click("HallClaim");
+            Check(mock.FaultVisible && LabelIn("HallPage", "Prompt").text == "这是待验副样。檐下有一处承托缺口，请先指出异常位置。", "Claim opens fault inspection");
+            mock.FailNextTravel = true;
+            Click("HallReturn");
+            Check(mock.Busy && flow.BlocksBaseInput && !Btn("HallReturn").interactable, "Return accepted then pending: blocked");
+            await WaitFor(() => !mock.Busy, 2f, "failed return while locating");
+            await Frames(1);
+            Check(LabelIn("HallPage", "Feedback").text == "返回失败，请重试。", "Failed return notice is shown");
+            Check(Btn("HallReturn").interactable && flow.CurrentArea == R2Area.Hall && IsActive("HallPage") && flow.BlocksBaseInput, "Failed return keeps the hall page and its return entry");
+            mock.RaiseSelected(R2Station.Inspection, "Pillar_01");
+            await Frames(1);
+            Check(LabelIn("HallPage", "Feedback").text == "柱子还在，往柱头上方看", "New pillar feedback replaces the stale travel error");
+            mock.FailNextTravel = true;
+            Click("HallReturn");
+            await WaitFor(() => !mock.Busy, 2f, "second failed return");
+            await Frames(1);
+            mock.RaiseSelected(R2Station.Inspection, "Roof_01");
+            await Frames(1);
+            Check(LabelIn("HallPage", "Feedback").text == "瓦面完好，请看看檐口下面", "New roof feedback replaces the second stale travel error");
+            mock.FailNextTravel = true;
+            Click("HallReturn");
+            await WaitFor(() => !mock.Busy, 2f, "third failed return");
+            await Frames(1);
+            mock.RaiseSelected(R2Station.Inspection, "Bracket_01");
+            await Frames(1);
+            Check(Node("RepairFrame").gameObject.activeInHierarchy && LabelIn("HallPage", "Prompt").text.Contains("选择一种修法") && LabelIn("HallPage", "Feedback").text == "",
+                "Correct location opens the method page with empty feedback");
+            mock.FailNextTravel = true;
+            Click("HallReturn");
+            Check(mock.Busy && !Btn("HallReturn").interactable, "Return accepted while choosing a method");
+            await WaitFor(() => !mock.Busy, 2f, "failed return while choosing method");
+            await Frames(1);
+            Check(LabelIn("HallPage", "Feedback").text == "返回失败，请重试。" && Btn("HallReturn").interactable, "Travel error shown on the method page with return available");
+            Click("RepairFrame");
+            string frameAnswer = LabelIn("HallPage", "Feedback").text;
+            Check(frameAnswer.Contains("额枋") && frameAnswer.Contains("并不直接托住") && frameAnswer != "返回失败，请重试。", "Wrong frame answer is visible instead of the stale travel error");
+            Check(Btn("HallReturn").interactable && IsActive("HallPage") && mock.FaultVisible && LabelIn("HallPage", "Prompt").text.Contains("选择一种修法"),
+                "Frame answer keeps the method page and the return entry");
+            mock.FailNextTravel = true;
+            Click("HallReturn");
+            await WaitFor(() => !mock.Busy, 2f, "failed return before ridge answer");
+            await Frames(1);
+            Check(LabelIn("HallPage", "Feedback").text == "返回失败，请重试。", "Travel error returns after the frame answer was cleared by a new failed trip");
+            Click("RepairRidge");
+            string ridgeAnswer = LabelIn("HallPage", "Feedback").text;
+            Check(ridgeAnswer.Contains("正脊") && ridgeAnswer != "返回失败，请重试。" && Btn("HallReturn").interactable, "Wrong ridge answer replaces the travel error and keeps the return entry");
+            Click("RepairBracket");
+            Check(!mock.FaultVisible && LabelIn("HallPage", "Prompt").text == "验收通过 · 檐下承托已恢复" && Node("HallHold").gameObject.activeInHierarchy,
+                "Correct bracket still passes inspection after feedback retries");
+            Pass("P2 stale travel error no longer hides new inspection/repair feedback; return stays enabled");
+
+            // Multi-pointer hold comparison: only the owning pointer's exit/up ends it; cancel, deselect, focus loss, pause and disable still restore.
+            var hold = Btn("HallHold").GetComponent<R2HoldButton>();
+            var p1 = new PointerEventData(EventSystem.current) { pointerId = 1 };
+            var p2 = new PointerEventData(EventSystem.current) { pointerId = 2 };
+            int trueCalls = Calls("SetInspectionFault:True");
+            hold.OnPointerDown(p1);
+            Check(mock.FaultVisible && hold.IsHolding && Calls("SetInspectionFault:True") == trueCalls + 1, "Pointer 1 starts the before-view once");
+            hold.OnPointerExit(p2);
+            Check(mock.FaultVisible && hold.IsHolding && Calls("SetInspectionFault:True") == trueCalls + 1, "Pointer 2 moving out does not end pointer 1's comparison");
+            hold.OnPointerDown(p2);
+            Check(mock.FaultVisible && hold.IsHolding && Calls("SetInspectionFault:True") == trueCalls + 1, "Pointer 2 pressing down does not steal or restart the comparison");
+            hold.OnPointerUp(p2);
+            Check(mock.FaultVisible && hold.IsHolding && Calls("SetInspectionFault:True") == trueCalls + 1, "Pointer 2 lifting does not end pointer 1's comparison");
+            hold.OnPointerExit(p1);
+            Check(!mock.FaultVisible && !hold.IsHolding, "Owning pointer 1 leaving restores the repaired view");
+            hold.OnPointerUp(p2);
+            Check(!mock.FaultVisible && !hold.IsHolding, "Late events from pointer 2 after release change nothing");
+            hold.OnPointerDown(p1);
+            hold.OnPointerDown(p2);
+            hold.OnPointerUp(p1);
+            Check(!mock.FaultVisible && !hold.IsHolding, "Owning pointer 1 lifting restores even while pointer 2 is still down");
+            hold.OnPointerExit(p2);
+            Check(!mock.FaultVisible, "After the owner released, pointer 2 leaving does not re-enter the before-view");
+            hold.OnPointerDown(p1);
+            Check(mock.FaultVisible && hold.IsHolding, "Pointer 1 can hold again");
+            hold.OnCancel(p2);
+            Check(!mock.FaultVisible && !hold.IsHolding, "Cancel restores the repaired view");
+            hold.OnPointerDown(p2);
+            Check(mock.FaultVisible && hold.IsHolding, "Pointer 2 owns a fresh hold");
+            hold.OnDeselect(new BaseEventData(EventSystem.current));
+            Check(!mock.FaultVisible && !hold.IsHolding, "Deselect restores the repaired view");
+            hold.OnPointerDown(p1);
+            Check(mock.FaultVisible, "Hold before pause");
+            flow.SendMessage("OnApplicationPause", true, SendMessageOptions.DontRequireReceiver);
+            Check(!mock.FaultVisible, "Pause restores the repaired view even with a pointer down");
+            hold.OnPointerDown(p1);
+            Check(mock.FaultVisible && hold.IsHolding, "A fresh press after pause starts a new comparison");
+            hold.OnPointerDown(p2);
+            hold.OnPointerExit(p2);
+            Check(mock.FaultVisible && hold.IsHolding, "Pointer 2 still cannot end the owner's new comparison");
+            hold.OnPointerUp(p1);
+            Check(!mock.FaultVisible && !hold.IsHolding, "Owner release after pause restores");
+            hold.OnPointerDown(p1);
+            int beforeFocus = Calls("SetInspectionFault:True");
+            flow.SendMessage("OnApplicationFocus", false, SendMessageOptions.DontRequireReceiver);
+            Check(!mock.FaultVisible, "Lost focus restores the repaired view");
+            hold.OnPointerDown(p2);
+            Check(mock.FaultVisible && hold.IsHolding && Calls("SetInspectionFault:True") == beforeFocus + 1, "After lost focus a new pointer can start the comparison again");
+            hold.OnPointerUp(p2);
+            Check(!mock.FaultVisible && !hold.IsHolding, "New owner release restores");
+            hold.OnPointerDown(p1);
+            Check(mock.FaultVisible && hold.IsHolding, "Hold before disabling the control");
+            hold.enabled = false;
+            Check(!mock.FaultVisible && !hold.IsHolding, "Disabling the hold control restores the repaired view");
+            hold.enabled = true;
+            hold.OnPointerDown(p1);
+            Check(mock.FaultVisible && hold.IsHolding, "Re-enabled control can hold again");
+            hold.OnPointerUp(p1);
+            Check(!mock.FaultVisible && !hold.IsHolding, "Repaired view restored before leaving");
+            Pass("P2 multi-pointer hold ignores other pointers' exit/up/down; cancel, deselect, pause, focus loss and disable restore");
+
+            // Return to court: a queued pointer cannot reset while pending, and a rebind during the trip reads live TravelBusy.
+            mock.TravelDelay = 1.2f;
+            Click("HallReturn");
+            Check(mock.Busy && flow.BlocksBaseInput && !Btn("HallReturn").interactable, "Return from hall accepted: base input blocked immediately");
+            flow.enabled = false;
+            await Frames(3);
+            Check(mock.Busy, "Trip still pending across the rebind window");
+            flow.enabled = true;
+            await Frames(2);
+            Check(mock.Busy && flow.BlocksBaseInput && !Btn("HallReturn").interactable && LabelIn("HallPage", "Feedback").text == "正在返回工坊…",
+                "Rebound panel reads live TravelBusy and keeps blocking until the trip settles");
+            await WaitFor(() => !mock.Busy && mock.Area == R2Area.Court, 4f, "return to court after rebind");
+            await Frames(2);
+            Check(flow.CurrentArea == R2Area.Court && IsActive("ResultPage") && IsActive("TimeBar") && !flow.BlocksBaseInput,
+                "Landed in court: original result page restored and base input usable again");
+            Check(mock.PlacedTotal == 9 && mock.OrdinaryComplete && mock.ResetEvents == resets && mock.ProgressEvents == progress &&
+                  mock.CompletedEvents == completions && Mathf.Approximately(mock.LastElapsed, elapsed), "Round trip kept 9/9 and the original elapsed time");
+            Check(mock.Desk == R2Desk.Normal && !mock.FaultVisible && !mock.Busy, "World is clean after the round trip");
+            mock.TravelDelay = .12f;
+            Pass("P1-1 round trip after rebind keeps 9/9 and elapsed; base input returns only after landing");
         }
 
         // ---------- helpers ----------

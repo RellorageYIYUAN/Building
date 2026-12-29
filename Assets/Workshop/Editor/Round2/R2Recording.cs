@@ -31,7 +31,11 @@ namespace Workshop.Integration.Editor
             image = new Texture2D(Width, Height, TextureFormat.RGBA32, false);
         }
 
-        internal void Gate(int count) => Record(new(.07f, 1.54f, 17.86f), new(0, 1.36f, 21), 55, count);
+        // Frame the delivered lintel and post bases in both screenshots and footage.
+        internal static readonly Vector3 GateCamera = new(.07f, 1.54f, 17.60f);
+        internal static readonly Vector3 GateCenter = new(0, 1.50f, 21);
+        internal const float GateFov = 57;
+        internal void Gate(int count) => Record(GateCamera, GateCenter, GateFov, count);
         internal void Inspect(int count) => Record(new(0, 1.67f, 23.5f), new(0, 4.6f, 29), 68, count);
 
         internal void Record(Vector3 position, Vector3 lookAt, float fov, int count)

@@ -28,10 +28,46 @@ namespace Workshop.Integration.Editor
             return value;
         }
 
-        internal static async Task Press(MonoBehaviour flow, string key)
+        internal static Task Press(MonoBehaviour flow, string key)
         {
             var button = Field<Button>(flow, key);
             Require(button.isActiveAndEnabled && button.IsInteractable(), "Inactive panel control " + key);
+            return Trigger(button, key);
+        }
+
+        internal static async Task StartVisit(MonoBehaviour flow, R2World world)
+        {
+            var replay = WorkshopPlayCheck.ActiveButton("Replay");
+            await Press(flow, "resultEnterHall");
+            Require(world.TravelBusy && world.Area == R2Area.Court, "Missed the delayed departure window.");
+
+            // A tracked double click must not reach Replay. A callback already queued on
+            // another pointer must also be harmless even if it bypasses ray filtering.
+            await Trigger(replay, "Replay", blocked: true);
+            Require(world.TravelBusy && (bool)flow.GetType().GetProperty("BlocksBaseInput").GetValue(flow),
+                "Base input unlocked before arrival.");
+            replay.onClick.Invoke();
+            replay.onClick.Invoke();
+            Require(world.TravelBusy && !world.TryTravel(R2Area.Gate), "Duplicate request accepted.");
+        }
+
+        internal static void CheckReplayAvailable()
+        {
+            var replay = WorkshopPlayCheck.ActiveButton("Replay");
+            Require(replay.targetGraphic.raycastTarget &&
+                replay.GetComponentsInParent<CanvasGroup>().All(group => group.blocksRaycasts),
+                "Replay raycasts still blocked on the result screen.");
+        }
+
+        internal static string GateInstruction(MonoBehaviour flow)
+        {
+            var label = Field<Text>(flow, "gateInstruction");
+            Require(label.isActiveAndEnabled && !string.IsNullOrWhiteSpace(label.text), "Missing gate instruction.");
+            return label.text;
+        }
+
+        static async Task Trigger(Button button, string key, bool blocked = false)
+        {
             var hand = Camera.main.GetComponentInParent<Unity.XR.CoreUtils.XROrigin>()
                 .GetComponentsInChildren<NearFarInteractor>().Single(h => h.handedness == InteractorHandedness.Left);
             var caster = (CurveInteractionCaster)hand.farInteractionCaster;
@@ -51,10 +87,13 @@ namespace Workshop.Integration.Editor
                 caster.castOrigin = aim;
                 await Keys(keyboard);
                 hand.TryGetCurrentUIRaycastResult(out var hit);
-                await Keys(keyboard, Key.LeftShift, Key.T);
-                await Keys(keyboard);
-                Require(count == 1, $"Tracked {key} clicks={count}, hit={hit.gameObject}.");
-                Debug.Log("[R2] BUTTON_PASS " + key);
+                for (int i = 0; i < (blocked ? 2 : 1); i++)
+                {
+                    await Keys(keyboard, Key.LeftShift, Key.T);
+                    await Keys(keyboard);
+                }
+                Require(count == (blocked ? 0 : 1), $"Tracked {key} clicks={count}, hit={hit.gameObject}.");
+                Debug.Log(blocked ? "[R2] REPLAY_BLOCKED attempts=2 clicks=0" : "[R2] BUTTON_PASS " + key);
             }
             finally
             {

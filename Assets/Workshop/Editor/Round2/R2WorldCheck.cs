@@ -37,6 +37,8 @@ namespace Workshop.Integration.Editor
             var assembly = WorkshopGenerator.Root(scene, "GeneratedWorkshop").GetComponent<WorkshopAssembly>();
             var player = WorkshopGenerator.Root(scene, "WorkshopPlayer");
             var provider = player.GetComponentInChildren<TeleportationProvider>();
+            var initialDelay = provider.delayTime;
+            var travel = api.GetComponent<R2Travel>();
             var hands = player.GetComponentsInChildren<NearFarInteractor>(true);
             var gate = extension.GetComponentInChildren<R2Gate>(true);
             var pads = extension.GetComponentsInChildren<R2Landing>(true);
@@ -52,9 +54,10 @@ namespace Workshop.Integration.Editor
             var arrivals = new List<R2Area>();
             var picks = new List<(R2Station, string)>();
             int failures = 0, completed = 0, resets = 0, progress = 0;
+            float resultTime = 0;
             bool prepare = false;
             void Selected(R2Station station, string id) => picks.Add((station, id));
-            void Complete(float elapsed) => completed++;
+            void Complete(float elapsed) { completed++; resultTime = elapsed; }
             void Failed(R2Area area) => failures++;
             void Progress(int a, int b, int c, int d) => progress++;
             void Reset()
@@ -148,22 +151,14 @@ namespace Workshop.Integration.Editor
                 Debug.Log("[R2] DESK_PASS study=10 compare=3 night/noon restored.");
 
                 await Build(false);
-                Require(completed == 1 && progress == 10 && assembly.FinishLight.enabled, "Incorrect ordinary event count.");
+                CheckResult("completed");
                 api.SetTimeOfDay(1);
-                Require(api.TryTravel(R2Area.Gate), "Gate travel refused.");
-                provider.enabled = false;
-                await Frames(3);
-                Require(failures == 1 && api.Area == R2Area.Court && yard.Find("Travel").gameObject.activeSelf,
-                    "Failed request cleanup.");
-                provider.enabled = true;
-                await Frames(6);
-                if (flow)
-                {
-                    await Press("resultEnterHall");
-                    await Wait(() => api.Area == R2Area.Gate);
-                }
-                else await Travel(R2Area.Gate);
-                Require(!api.TryTravel(R2Area.Hall) && !yard.Find("Travel").gameObject.activeSelf, "Closed gate bypass.");
+                await Depart(interrupt: true);
+                await Depart(interrupt: false);
+                Require(!api.GateOpen && !travel.GateOpen && !api.TryTravel(R2Area.Hall) &&
+                    !yard.Find("Travel").gameObject.activeSelf, "Closed gate bypass.");
+                string closed = flow ? R2InputCheck.GateInstruction(flow) : null;
+                CheckGateClearance(gate);
                 foreach (var pad in pads)
                 {
                     Require(!pad.isActiveAndEnabled && !pad.gameObject.activeInHierarchy, "Live locked pad " + pad.name);
@@ -173,14 +168,27 @@ namespace Workshop.Integration.Editor
                 Require(!api.GetComponent<R2Travel>().Busy, "Locked pad accepted.");
                 using var clip = Application.isBatchMode && scene.path == WorkshopGenerator.Path ? new R2Recording() : null;
                 clip?.Gate(28);
-                Shot("Closed", new(0, 1.6f, 17.6f), new(0, 1.34f, 21), 52);
+                Shot("Closed", R2Recording.GateCamera, R2Recording.GateCenter, R2Recording.GateFov);
                 await Push(hands.Single(h => h.handedness == InteractorHandedness.Left), clip, 36);
                 await Frames(3);
                 Require(Mathf.Abs(gate.Angle - 36) < .01f && events.Count == 0, "Release did not hold.");
                 await Push(hands.Single(h => h.handedness == InteractorHandedness.Right), clip, 29, -5, -5, 65);
-                Require(gate.Angle == 95 && events.SequenceEqual(new[] { true, false, true }) &&
+                Require(gate.Angle == 95 && api.GateOpen && travel.GateOpen && events.SequenceEqual(new[] { true, false, true }) &&
                     pads.All(p => p.isActiveAndEnabled), "Gate thresholds, clamping or pads.");
-                Shot("Open", new(0, 1.6f, 17.6f), new(0, 1.34f, 21), 52);
+                if (flow)
+                {
+                    var open = R2InputCheck.GateInstruction(flow);
+                    Require(open != closed, "Opening the gate did not update its instruction.");
+                    flow.gameObject.SetActive(false);
+                    await Frames(2);
+                    flow.gameObject.SetActive(true);
+                    await Frames(3);
+                    Require(api.GateOpen && !api.TravelBusy && events.Count == 3 &&
+                        R2InputCheck.GateInstruction(flow) == open && pads.All(p => p.isActiveAndEnabled),
+                        "Re-enabled R2Panel lost the open gate instruction.");
+                    Debug.Log("[R2] GATE_REBIND_PASS " + open);
+                }
+                Shot("Open", R2Recording.GateCamera, R2Recording.GateCenter, R2Recording.GateFov);
                 Debug.Log("[R2] GATE_PASS left/right contact, release, re-grip, 65/60/55/95 degrees, failure/retry.");
                 if (Application.isBatchMode)
                 {
@@ -232,7 +240,9 @@ namespace Workshop.Integration.Editor
                     await Wait(() => api.Area == R2Area.Court);
                 }
                 else await Travel(R2Area.Court);
-                Require(!gate.IsPassable && gate.Angle == 0 && events.Count == 4 &&
+                CheckResult("returned");
+                if (flow) R2InputCheck.CheckReplayAvailable();
+                Require(!gate.IsPassable && !api.GateOpen && !api.TravelBusy && gate.Angle == 0 && events.Count == 4 &&
                     !hall.gameObject.activeInHierarchy && hall.Find("Bracket_01").gameObject.activeSelf &&
                     !markers.gameObject.activeSelf && assembly.FinishLight.enabled && grabs.All(g => g.isSelected) &&
                     completed == 1 && resets == 0 && failures == 1, "Travel changed result or left fault.");
@@ -275,7 +285,11 @@ namespace Workshop.Integration.Editor
             }
             finally
             {
-                if (provider) provider.enabled = true;
+                if (provider)
+                {
+                    provider.delayTime = initialDelay;
+                    provider.enabled = true;
+                }
                 api.Selected -= Selected;
                 api.TravelFailed -= Failed;
                 api.GatePassable -= events.Add;
@@ -283,6 +297,55 @@ namespace Workshop.Integration.Editor
                 api.Completed -= Complete;
                 api.ResetPerformed -= Reset;
                 api.ProgressChanged -= Progress;
+            }
+
+            void CheckResult(string stage)
+            {
+                Require(completed == 1 && progress == 10 && resets == 0 && assembly.FinishLight.enabled &&
+                    grabs.All(g => assembly.transform.Find("Sockets/" + g.name).GetComponent<XRSocketInteractor>().IsSelecting(g)),
+                    "Lost original completion, progress or seated pieces at " + stage);
+#if WORKSHOP_USE_C
+                // Read the internal counters only in the editor, without expanding the scoring API.
+                var manager = assembly.Manager;
+                const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+                Require(manager.GetType().GetProperty("Total", flags)?.GetValue(manager) is int total && total == 9 &&
+                    manager.GetType().GetProperty("Elapsed", flags)?.GetValue(manager) is float seconds && seconds == resultTime,
+                    "Original score or elapsed time changed at " + stage);
+#endif
+                Debug.Log($"[R2] RESULT_PASS {stage} sockets=9/9 seconds={resultTime:R} resets={resets}.");
+            }
+
+            async Task Depart(bool interrupt)
+            {
+                // Fail while XRI is preparing, then retry through the same result button.
+                var departure = Camera.main.transform.position;
+                provider.delayTime = 1.2f;
+                if (flow) await R2InputCheck.StartVisit(flow, api);
+                else Require(api.TryTravel(R2Area.Gate), "Gate travel refused.");
+                await Wait(() => provider.isLocomotionActive);
+                Require(api.TravelBusy && travel.TravelBusy && travel.Busy && api.Area == R2Area.Court &&
+                    !api.TryTravel(R2Area.Gate), "Delayed request not exclusively held.");
+                CheckResult(interrupt ? "pending-failure" : "pending-success");
+                if (interrupt) provider.enabled = false;
+                await Wait(() => !api.TravelBusy);
+                provider.delayTime = initialDelay;
+                Require(!travel.TravelBusy && failures == 1, "Expected exactly one failed request.");
+                if (interrupt)
+                {
+                    Require(api.Area == R2Area.Court && arrivals.Count == 0 && yard.Find("Travel").gameObject.activeSelf,
+                        "Failed request cleanup.");
+                    provider.enabled = true;
+                    await Wait(() => !provider.isLocomotionActive);
+                    await Frames(5);
+                    if (Application.isBatchMode)
+                        Require(Vector3.Distance(Camera.main.transform.position, departure) < .08f,
+                            "Interrupted request moved the player after service recovery.");
+                    if (flow) R2InputCheck.CheckReplayAvailable();
+                }
+                else Require(api.Area == R2Area.Gate && arrivals.Count == 1 && arrivals[0] == R2Area.Gate,
+                    "Retry did not produce exactly one arrival.");
+                CheckResult(interrupt ? "failure" : "retry-success");
             }
 
             async Task Pick(Transform part, R2Station station)
@@ -363,6 +426,26 @@ namespace Workshop.Integration.Editor
                 Require(api.Area == area && arrivals.Count == count + 1 && arrivals[count] == area, "Arrival " + area);
                 await Frames(3);
             }
+        }
+
+        static void CheckGateClearance(R2Gate gate)
+        {
+            // The old blockout had no recess. Only the delivered gate uses a split jamb.
+            if (!gate.transform.Find("LeftPostRear")) return;
+            var pivot = gate.transform.Find("PalaceGate/LeafPivot");
+            var leaf = pivot.Find("LeafCollision").GetComponent<BoxCollider>();
+            var frame = new[] { "LeftPost", "LeftPostRear", "RightPost", "Lintel" }
+                .Select(name => gate.transform.Find(name).GetComponent<BoxCollider>()).ToArray();
+            for (int angle = 0; angle <= 95; angle++)
+            {
+                var rotation = gate.transform.rotation * Quaternion.Euler(0, -angle, 0);
+                var center = pivot.position + rotation * leaf.transform.localPosition;
+                foreach (var part in frame)
+                    Require(!Physics.ComputePenetration(leaf, center, rotation, part, part.transform.position,
+                            part.transform.rotation, out _, out float depth) || depth < .0001f,
+                        $"Leaf intersects {part.name} by {depth:F4} m at {angle} degrees.");
+            }
+            Debug.Log("[R2] CLEARANCE_PASS angles=0..95 frameBoxes=4");
         }
 
         static void Shot(string name, Vector3 position, Vector3 target, float fov)
