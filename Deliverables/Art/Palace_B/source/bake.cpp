@@ -1,11 +1,8 @@
 // Bake the exposed surfaces of the generated geometry. Reuse the original
 // drawing program's orthographic depth rasterizer for ambient visibility.
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wreturn-type"
 #define main drawing_program_main
 #include "../../Tripo_B/source/render.cpp"
 #undef main
-#pragma GCC diagnostic pop
 #include <iostream>
 #include <cstring>
 #include <cassert>

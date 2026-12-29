@@ -1,0 +1,22 @@
+{
+  "part": "Roof_01",
+  "task_id": "01a2b80f-5f28-767d-97e2-ea8f23fc3644",
+  "provider": "Meshy CN",
+  "tool": "multi_image_to_3d",
+  "created_utc": "2026-12-27T15:12:24.179Z",
+  "images": [
+    "../../Tripo_B/models/05_Roof/Multi/Front.png",
+    "../../Tripo_B/models/05_Roof/Multi/Right.png",
+    "../../Tripo_B/models/05_Roof/Multi/Back.png",
+    "../../Tripo_B/models/05_Roof/Top.png"
+  ],
+  "params": {
+    "ai_model": "meshy-7.5",
+    "should_texture": true,
+    "enable_pbr": true,
+    "topology": "triangle",
+    "should_remesh": true,
+    "target_polycount": 32000
+  },
+  "quoted_credits": 30
+}

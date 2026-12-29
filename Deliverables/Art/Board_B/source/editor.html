@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; font-src data:; script-src 'unsafe-inline'">
+<title>紫禁营造师 · 展板署名</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#183e3c;background:#e6e4da;font:16px/1.65 "Noto Sans SC","Microsoft YaHei",sans-serif}
+main{display:grid;grid-template-columns:350px minmax(0,1fr);min-height:100vh}
+aside{background:#fdfaf1;padding:36px 30px 24px;box-shadow:1px 0 4px #122a2215}
+.pane{position:sticky;top:32px;max-width:530px;margin:auto}
+small{color:#9b3423;font-size:13px;font-weight:600;letter-spacing:2px}
+h1{font:800 34px/1.3 "Noto Serif SC","SimSun",serif;letter-spacing:2px;margin:7px 0 0}
+h2{font-size:17px;margin:0 0 14px}
+hr{border:0;border-top:1px solid #cfc5aa;margin:22px 0}
+label{display:block;font-size:15px;font-weight:600;margin:0 0 16px}
+input,button{font:inherit}
+input{display:block;border:1px solid #a1a995;padding:10px 12px;width:100%;border-radius:5px;color:#143e3a;background:#fff;margin-top:6px}
+input:focus,button:focus-visible{outline:3px solid #b87e30;outline-offset:2px}
+button{display:block;background:#fcfaee;color:#133c3c;border:1px solid #205251;padding:10px;border-radius:5px;cursor:pointer;font-weight:600;width:100%;margin-bottom:10px}
+button:hover{background:#eee7d4}
+button.main{color:#fff;background:#144643}
+button.main:hover{background:#0a3634}
+button:disabled{opacity:.6;cursor:wait}
+p{color:#495d55;font-size:13px;margin:10px 0;line-height:1.7}
+#status{font-size:14px;color:#963523;font-weight:600;min-height:23px}
+#stage{padding:24px;display:flex;justify-content:center;align-items:start}
+#paper{width:min(100%,max(418px,calc((100vh - 48px) * .5625)));box-shadow:0 10px 32px #19302829}
+#paper svg{width:100%;height:auto;display:block}
+#stage.large #paper{width:min(100%,930px)}
+#zoom{font-size:13px;background:transparent;border:none;text-decoration:underline;font-weight:500;padding:0;width:auto}
+@media screen and (max-width:760px){main{display:block}aside{padding:20px}.pane{position:static}#stage{padding:15px}#zoom{display:none}h1{font-size:25px}hr{margin:14px 0}}
+@page{size:900mm 1600mm;margin:0}
+@media print{
+ html,body,main,#stage,#paper,#paper svg,#stage.large #paper{width:900mm!important;height:1600mm!important;margin:0!important;padding:0!important;display:block;box-shadow:none;overflow:hidden;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ aside{display:none}body{background:white}
+}
+</style>
+<main>
+<aside><div class="pane">
+<small>课程展板　90 × 160 cm</small>
+<h1>紫禁营造师</h1>
+<hr>
+<h2>填写展板署名</h2>
+<label>组号<input id="groupInput" maxlength="8" placeholder="填写组号" autocomplete="off"></label>
+<label>全组姓名<input id="memberInput" maxlength="36" placeholder="姓名之间用空格分开" autocomplete="off"></label>
+<p>署名显示在展板底部。仅在本页处理，关闭前请下载自己的版本。留空可导出空白署名栏。</p>
+<hr>
+<button class="main" id="jpgBtn">下载印刷图 · JPG</button>
+<button id="svgBtn">下载可编辑稿 · SVG</button>
+<button id="printBtn">打印或另存为 PDF</button>
+<p>印刷图为 5400 × 9600 像素。另存 PDF 时请选择原始尺寸、无边距，并关闭页眉页脚。若浏览器强制缩放，请使用印刷图。</p>
+<button id="zoom" aria-pressed="false">放大查看</button>
+<div id="status" role="status" aria-live="polite"></div>
+</div></aside>
+<section id="stage" aria-label="展板实时预览"><div id="paper"><!--BOARD--></div></section>
+</main>
+<script>
+'use strict';
+const $=k=>document.getElementById(k);
+const board=$('paper').querySelector('svg');
+const pairs=[[$('groupInput'),$('team')],[$('memberInput'),$('members')]];
+function update(){
+  let ok=true;
+  for(const [input,item] of pairs){
+    item.textContent=input.value.trim().replace(/\s+/g,'　');
+    item.setAttribute('font-size','17');
+    const extent=item.getComputedTextLength(),maximum=Number(item.dataset.width);
+    if(extent>maximum){
+      const size=Math.floor(170*maximum/extent)/10;
+      item.setAttribute('font-size',size);
+      if(size<11)ok=false;
+    }
+  }
+  for(const b of [$('jpgBtn'),$('printBtn'),$('svgBtn')])b.disabled=!ok;
+  $('status').textContent=ok?'':'署名过长，请缩短后导出。';
+  return ok;
+}
+for(const [input,item] of pairs){
+  input.value=item.textContent;
+  input.addEventListener('input',update);
+}
+document.fonts.ready.then(update);
+$('zoom').onclick=()=>{
+ const big=$('stage').classList.toggle('large');
+ $('zoom').setAttribute('aria-pressed',String(big));
+ $('zoom').textContent=big?'适合窗口':'放大查看';
+};
+function download(file,ext){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(file);a.download='紫禁营造师-展板.'+ext;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+function source(pixels){
+  const node=board.cloneNode(true);
+  if(pixels){node.setAttribute('width','5400');node.setAttribute('height','9600')}
+  return new Blob([new XMLSerializer().serializeToString(node)],{type:'image/svg+xml;charset=utf-8'});
+}
+$('svgBtn').onclick=()=>{if(update())download(source(false),'svg')};
+$('printBtn').onclick=async()=>{await document.fonts.ready;if(update())window.print()};
+$('jpgBtn').onclick=async()=>{
+ if(!update())return;
+ const input=[$('groupInput'),$('memberInput')];
+ const buttons=[$('jpgBtn'),$('svgBtn'),$('printBtn'),...input];
+ buttons.forEach(b=>b.disabled=true);
+ $('status').textContent='正在生成印刷图…';
+ const url=URL.createObjectURL(source(true));
+ const canvas=document.createElement('canvas');
+ try {
+   const img=new Image();img.src=url;
+   await img.decode();
+   canvas.width=5400;canvas.height=9600;
+   const ctx=canvas.getContext('2d',{alpha:false});
+   ctx.fillStyle='#faf3df';ctx.fillRect(0,0,5400,9600);ctx.drawImage(img,0,0,5400,9600);
+   const jpg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.97));
+   if(!jpg)throw new Error('canvas');
+   // A 60 px/cm JFIF density stores 900 x 1600 mm without inch rounding.
+   const bytes=new Uint8Array(await jpg.arrayBuffer());
+   if(bytes[0]!==255||bytes[1]!==216)throw new Error('JPEG');
+   const jfif=bytes[2]===255 && bytes[3]===224 && String.fromCharCode(...bytes.slice(6,10))==='JFIF';
+   const header=Uint8Array.from([255,216,255,224,0,16,74,70,73,70,0,1,1,2,0,60,0,60,0,0]);
+   const file=new Blob([header,bytes.subarray(jfif?4+256*bytes[4]+bytes[5]:2)],{type:'image/jpeg'});
+   download(file,'jpg');
+   $('status').textContent='印刷图已生成。';
+ }catch(err){
+   $('status').textContent='未能生成大图，请用电脑端 Edge 或 Chrome 打开，或下载 SVG。';
+ }finally{
+   canvas.width=canvas.height=0;URL.revokeObjectURL(url);
+   buttons.forEach(b=>b.disabled=false);
+ }
+};
+</script>
+</html>

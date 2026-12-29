@@ -1,0 +1,22 @@
+{
+  "part": "Bracket_01",
+  "task_id": "01a2b80f-7682-775e-ad2e-bd79b4488927",
+  "provider": "Meshy CN",
+  "tool": "multi_image_to_3d",
+  "created_utc": "2026-12-27T15:12:30.025Z",
+  "images": [
+    "../../Tripo_B/models/04_Bracket/Multi/Front.png",
+    "../../Tripo_B/models/04_Bracket/Multi/Right.png",
+    "../../Tripo_B/models/04_Bracket/Multi/Back.png",
+    "../../Tripo_B/models/04_Bracket/Top.png"
+  ],
+  "params": {
+    "ai_model": "meshy-7.5",
+    "should_texture": true,
+    "enable_pbr": true,
+    "topology": "triangle",
+    "should_remesh": true,
+    "target_polycount": 24000
+  },
+  "quoted_credits": 30
+}

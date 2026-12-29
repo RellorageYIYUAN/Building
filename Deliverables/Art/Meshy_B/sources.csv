@@ -1,0 +1,3 @@
+编号,资产,分工,参考图目录,生成平台,模型与输入,任务编号,积分,AI参与范围,工程处理,源文件,预制体
+05_Roof,重檐顶,B,../Tripo_B/models/05_Roof/,Meshy 国内版,Meshy 7.5 正右背顶四图,01a2b80f-5f28-767d-97e2-ea8f23fc3644,30,基于分工B参考图生成网格和PBR贴图及重拓扑,按方案调整尺寸与底面枢轴并打包URP贴图及渲染检查,Roof_01/Roof_01.fbx.zip,Assets/Workshop/Prefabs/Art/Roof_01.prefab
+04_Bracket,斗栱整圈,B,../Tripo_B/models/04_Bracket/,Meshy 国内版,Meshy 7.5 正右背顶四图,01a2b80f-7682-775e-ad2e-bd79b4488927,30,基于分工B参考图生成网格和PBR贴图及重拓扑,按方案调整尺寸与底面枢轴并打包URP贴图及渲染检查,Bracket_01/Bracket_01.fbx.zip,Assets/Workshop/Prefabs/Art/Bracket_01.prefab

@@ -179,4 +179,5 @@ int main(int argc,char**argv){
   }
   png(path+"/"+view.name+".png",size,result);
  }
+ return 0;
 }
