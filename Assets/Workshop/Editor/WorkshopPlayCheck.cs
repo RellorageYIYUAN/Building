@@ -74,6 +74,26 @@ namespace Workshop.Integration.Editor
             manager.ResetPerformed += Reset;
             try
             {
+#if WORKSHOP_USE_C
+                var credits = GameObject.Find("WorkshopUI/OpeningCredits");
+                Require(credits && credits.transform.childCount == 2 &&
+                    !credits.GetComponentInChildren<Collider>() &&
+                    !credits.GetComponentInChildren<UnityEngine.EventSystems.BaseRaycaster>() &&
+                    credits.GetComponentsInChildren<Graphic>().All(g => !g.raycastTarget),
+                    "Missing opening credits or an input-blocking board.");
+                var roster = new[] { "姚远", "何承烨", "王重惟", "朱文博", "李智仁" };
+                Require(ui.transform.Find("PanelOpening/Title").GetComponent<Text>().text == "紫禁营造师" &&
+                    ui.transform.Find("PanelOpening/Team").GetComponent<Text>().text == string.Join("　", roster),
+                    "The start sign must credit all five members.");
+                var rows = credits.GetComponentsInChildren<Text>().Where(t => t.name == "Members").ToArray();
+                Require(rows.Select(t => t.transform.parent.name + "/" + t.text).SequenceEqual(new[] {
+                    "场景与美术/朱文博　李智仁", "交互开发/姚远　王重惟", "系统与 UI/何承烨　王重惟", "文档与测试/姚远　何承烨" }),
+                    "Check the role assignments against the presentation.");
+                Canvas.ForceUpdateCanvases();
+                foreach (var t in credits.GetComponentsInChildren<Text>())
+                    Require(t.preferredHeight <= t.rectTransform.rect.height + 1 && t.preferredWidth <= t.rectTransform.rect.width + 1 &&
+                        t.text.All(c => char.IsWhiteSpace(c) || t.font.HasCharacter(c)), "Clipped or missing glyphs in " + t.text);
+#endif
                 if (Application.isBatchMode) WorkshopCapture.Opening();
                 Drop("Base_01", "Base_01");
                 await Settle();
@@ -81,6 +101,10 @@ namespace Workshop.Integration.Editor
                 manager.RecallLoosePieces();
                 await Settle();
                 Click("Start");
+#if WORKSHOP_USE_C
+                Require(!credits.activeInHierarchy, "Credits remained over the parts after starting.");
+                Debug.Log("[Workshop] CREDITS_PASS title, 5 members, 4 teams, 2 signs, glyphs, layout and input.");
+#endif
                 Require(last == (1,0,1,0) && progress == 1, "Opening button did not start exactly once.");
                 Require(!manager.OnPlaced("Base_01", "Base_01"), "Accepted a fabricated event.");
                 Drop("Roof_01", "Roof_01");
@@ -123,6 +147,12 @@ namespace Workshop.Integration.Editor
                             manager.ShowHint();
                             Require(slots.Values.Count(s => s.transform.Find("Hint").gameObject.activeSelf) == 4,
                                 "Pillar hint count.");
+                            if (round == 1 && Application.isBatchMode)
+                            {
+                                await Awaitable.NextFrameAsync();
+                                await Awaitable.NextFrameAsync();
+                                WorkshopCapture.Shot("R2-Outline", new(-1.60f, 1.18f, -.68f), new(-1.60f, .98f, .25f), 38);
+                            }
                         }
                         if (i == 4)
                             Require(!manager.CanPlace("Frame_01", "Frame_01"), "Frame allowed with only three pillars.");
@@ -158,6 +188,9 @@ namespace Workshop.Integration.Editor
                 manager.ResetBuild();
                 await Settle();
                 CheckReset(4);
+#if WORKSHOP_USE_C
+                Require(credits.activeInHierarchy, "Returning to the opening did not restore team credits.");
+#endif
                 Debug.Log("[Workshop] ROUNDS_PASS rounds=3 placements=27 completed=3 resets=4 poseTolerance=3mm");
             }
             finally

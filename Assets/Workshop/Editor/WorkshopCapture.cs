@@ -13,6 +13,11 @@ namespace Workshop.Integration.Editor
         {
             Shot("Opening", new(0, 1.82f, -2.79f), new(0, 1.04f, .12f), 58f);
             Shot("Sign", new(-.38f, 1.5f, -.52f), new(-.91f, 1.46f, 1.14f), 39f);
+            var player = Camera.main;
+            Shot("FirstLook", player.transform.position, player.transform.position + player.transform.forward, player.fieldOfView);
+            var boards = GameObject.Find("WorkshopUI/OpeningCredits");
+            if (boards)
+                Shot("Team", boards.transform.position - boards.transform.forward * 1.86f, boards.transform.position, 39f);
         }
 
         internal static void Finished()

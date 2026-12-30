@@ -74,6 +74,7 @@ namespace Workshop.Integration.Editor
                 var scene = SceneManager.GetActiveScene();
                 await WorkshopInputCheck.Run(WorkshopGenerator.Root(scene, "WorkshopPlayer"), async () =>
                 {
+                    await R2RayControlsCheck.Run();
                     if (scene.path == WorkshopGenerator.Path) await WorkshopPlayCheck.Run();
                     await R2WorldCheck.Run();
                 });

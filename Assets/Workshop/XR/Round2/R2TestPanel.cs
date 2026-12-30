@@ -114,7 +114,7 @@ namespace Workshop.Round2
 
         void Pick(R2Station station, string id) => status.text = station + "   /   " + id;
         void Failure(R2Area area) => status.text = "未抵达 " + area + "，请重试";
-        void Passable(bool open) => status.text = open ? "已开门，选择落点" : "门已关闭";
+        void Passable(bool open) => status.text = open ? "已开门，可步行或选择落点" : "门已关闭";
 
         static RectTransform Rect(Transform parent, string name, float x, float y, float w, float h)
         {

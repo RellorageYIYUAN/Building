@@ -4,10 +4,13 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Interactors.Casters;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
 using Workshop.Round2;
 using static Workshop.Integration.Editor.WorkshopLayout;
 
@@ -207,15 +210,23 @@ namespace Workshop.Integration.Editor
                 float deadline = Time.realtimeSinceStartup + 1.25f;
                 InputSystem.QueueStateEvent(mouse, state);
                 await Frames(5);
+                // The close-up target may enter the cone before the ray has settled.
+                await Awaitable.FixedUpdateAsync();
+                await Awaitable.FixedUpdateAsync();
                 while (!hand.IsHovering(pick) && Time.realtimeSinceStartup < deadline)
                     await Awaitable.NextFrameAsync();
                 string hover = hand.interactablesHovered.FirstOrDefault()?.transform.name ?? "none";
                 Require(count == 0, "Hover counted as a selection.");
                 InputSystem.QueueStateEvent(mouse, state.WithButton(MouseButton.Left));
                 await Frames(5);
+                await Awaitable.FixedUpdateAsync();
+                string selected = hand.firstInteractableSelected?.transform.name ?? "none";
+                hand.TryGetCurrentUIRaycastResult(out var ui);
+                var pointHit = Physics.Raycast(Camera.main.ScreenPointToRay(state.position), out var ray)
+                    ? ray.collider.name : "none";
                 InputSystem.QueueStateEvent(mouse, state.WithButton(MouseButton.Left, false));
                 await Frames(6);
-                Require(count == 1 && !pick.isSelected, $"Mouse hit {target.name} {count} times at {point}, hovered {hover}.");
+                Require(count == 1 && !pick.isSelected, $"Mouse hit {target.name} {count} times at {point}, hovered {hover}, selected {selected}, UI={ui.gameObject}, ray={pointHit}.");
                 Debug.Log("[R2] MOUSE_PICK_PASS " + target.name);
             }
             finally
@@ -258,6 +269,116 @@ namespace Workshop.Integration.Editor
             }
         }
 
+        // Use the shipped simulator pose. In particular, never move the caster to follow a swinging ring.
+        internal static async Task PushFromOutside(NearFarInteractor hand, R2Gate gate, R2Recording clip, bool braced = false)
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            var view = Camera.main;
+            var ring = gate.transform.Find("PalaceGate/LeafPivot/HandleAnchor");
+            var palm = hand.nearInteractionCaster.effectiveCastOrigin;
+            string Pose() => $"head={gate.transform.InverseTransformPoint(view.transform.position):F3} " +
+                $"palm={gate.transform.InverseTransformPoint(palm.position):F3} ring={gate.transform.InverseTransformPoint(ring.position):F3} " +
+                $"fps={XRInteractionSimulator.instance.currentState.manipulatingFPS} angle={gate.Angle:F1}";
+            try
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = view.WorldToScreenPoint(ring.position) });
+                await Frames(10);
+                if (braced)
+                {
+                    // Walk against the closed door first: the world-space palm can
+                    // no longer advance, but the tracked hand still supplies a stroke.
+                    InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W));
+                    float approachEnd = Time.unscaledTime + .30f;
+                    while (Time.unscaledTime < approachEnd) await Awaitable.NextFrameAsync();
+                    await Keys(keyboard);
+                    Require(Mathf.Abs(gate.transform.InverseTransformPoint(view.transform.position).z + .36f) < .01f
+                        && gate.Angle == 0, "A closed gate must stop walking without a grip. " + Pose());
+                }
+                Debug.Log("[Gate] OUTSIDE " + Pose());
+                await Keys(keyboard, Key.G);
+                Require(hand.IsSelecting(gate), "Cannot grip from Outside. " + Pose());
+                Require(gate.Angle < 1, "A grip without a push opened the gate.");
+                float start = view.transform.position.z;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.G, Key.W));
+                float until = Time.unscaledTime + 1.3f;
+                while (view.transform.position.z - start < .066f && Time.unscaledTime < until)
+                    await Awaitable.NextFrameAsync();
+                float stroke = view.transform.position.z - start;
+                Require(hand.IsSelecting(gate) && stroke > .04f && stroke < .13f, "Short push unavailable. " + Pose());
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                until = Time.unscaledTime + 1.4f;
+                float nextFrame = Time.unscaledTime;
+                while (gate.Angle < 95 && Time.unscaledTime < until)
+                {
+                    if (Time.unscaledTime >= nextFrame)
+                    {
+                        clip?.Gate(1);
+                        nextFrame += 1f / 24;
+                    }
+                    await Awaitable.NextFrameAsync();
+                }
+                await Frames(5);
+                Require(!gate.isSelected && gate.IsPassable && gate.Angle == 95, "Short push stranded the ring. " + Pose());
+                string result = braced ? "BRACED_PUSH_PASS" : "SHORT_PUSH_PASS";
+                Debug.Log($"[Gate] {result} G+W headTravel={stroke:F3}m " + Pose());
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+                InputSystem.RemoveDevice(keyboard);
+            }
+        }
+
+        internal static async Task WalkIn(R2Travel travel, R2Gate gate, R2Recording clip)
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var view = Camera.main.transform;
+            var rig = view.GetComponentInParent<Unity.XR.CoreUtils.XROrigin>().Origin.transform;
+            var teleport = rig.GetComponentInChildren<TeleportationProvider>();
+            int trips = 0;
+            void OnTrip(LocomotionProvider _) => trips++;
+            teleport.locomotionStarted += OnTrip;
+            try
+            {
+                await Walk(Key.W, -2.36f);
+                Require(travel.Area == R2Area.Hall && Mathf.Abs(rig.position.y) < .01f && trips == 0,
+                    "Walking did not reach the raised floor without teleportation.");
+                Debug.Log($"[Gate] WALK_IN_PASS floor={rig.position.y:F2} head={view.position:F3} teleports={trips}");
+                await Walk(Key.S, -8.35f);
+                Require(travel.Area == R2Area.Hall && Mathf.Abs(rig.position.y - gate.transform.position.y) < .01f &&
+                    trips == 0, "Could not descend the stairs.");
+                Debug.Log($"[Gate] WALK_DOWN_PASS floor={rig.position.y:F2} head={view.position:F3} teleports={trips}");
+            }
+            finally
+            {
+                teleport.locomotionStarted -= OnTrip;
+                InputSystem.RemoveDevice(keyboard);
+            }
+
+            async Task Walk(Key key, float target)
+            {
+                float until = Time.unscaledTime + 13f;
+                float nextZ = view.position.z;
+                float lastY = rig.position.y;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+                while (key == Key.W ? view.position.z < target : view.position.z > target)
+                {
+                    await Awaitable.NextFrameAsync();
+                    Require(Time.unscaledTime < until && !travel.Busy && trips == 0,
+                        $"Walking {key} stalled at {view.position:F3}, {travel.Area}, height={rig.position.y}.");
+                    Require(Mathf.Abs(lastY - rig.position.y) < .22f, "Discontinuous stair height.");
+                    lastY = rig.position.y;
+                    if (key == Key.W && view.position.z >= nextZ)
+                    {
+                        clip?.Record(view.position, view.position + Vector3.forward * 3f + Vector3.up * .35f, 78, 1);
+                        nextZ += .08f;
+                    }
+                }
+                await Keys(keyboard);
+            }
+        }
+
         internal static async Task Push(NearFarInteractor hand, R2Gate gate, R2Recording clip, params float[] strokes)
         {
             var caster = hand.nearInteractionCaster;
@@ -282,10 +403,10 @@ namespace Workshop.Integration.Editor
                 float total = 0;
                 foreach (float stroke in strokes)
                 {
-                    int steps = Mathf.Max(5, Mathf.CeilToInt(Mathf.Abs(stroke) * .6f));
+                    const int steps = 6;
                     for (int i = 1; i <= steps; i++)
                     {
-                        aim.position = start + gate.transform.forward * ((total + stroke * i / steps) * .35f / 75f);
+                        aim.position = start + gate.transform.forward * (total + stroke * i / steps);
                         await Awaitable.NextFrameAsync();
                         Require(hand.IsSelecting(gate), "Swing detached the held hand.");
                         clip?.Gate(1);
@@ -294,6 +415,13 @@ namespace Workshop.Integration.Editor
                 }
                 await Keys(keyboard);
                 Require(!gate.isSelected, "Gate did not release.");
+                if (gate.Angle > 0 && gate.Angle < 1)
+                {
+                    await Keys(keyboard, Key.LeftShift, Key.G);
+                    Require(hand.IsSelecting(gate), "A small push left the ring unreachable from the same hand pose.");
+                    await Keys(keyboard);
+                    Debug.Log("[Gate] REGRIP_PASS same hand pose");
+                }
                 clip?.Gate(12);
                 Debug.Log($"[R2] GRIP_PASS {hand.handedness} {grip.name} angle={gate.Angle:F2}");
             }

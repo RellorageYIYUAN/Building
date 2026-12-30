@@ -39,6 +39,9 @@ namespace Workshop.Integration.Editor
             var provider = player.GetComponentInChildren<TeleportationProvider>();
             var initialDelay = provider.delayTime;
             var travel = api.GetComponent<R2Travel>();
+            var swap = api.GetComponent<R2DeskSwap>();
+            Require(swap && api.GetComponent<R2WalkBounds>() && extension.Find("PalaceGrounds"),
+                "Workshop upgrade components not bound.");
             var hands = player.GetComponentsInChildren<NearFarInteractor>(true);
             var gate = extension.GetComponentInChildren<R2Gate>(true);
             var pads = extension.GetComponentsInChildren<R2Landing>(true);
@@ -80,28 +83,48 @@ namespace Workshop.Integration.Editor
                 Require(hands.Length == 2 && hands.All(h => h.isActiveAndEnabled) && pads.Length == 3 && grabs.Length == 9,
                     $"Active hands={hands.Count(h => h.isActiveAndEnabled)}, pads={pads.Length}, grabs={grabs.Length}.");
                 var noon = (sun.transform.rotation, sun.color, sun.intensity);
+                var noonAmbient = RenderSettings.ambientLight;
+                var rig = provider.mediator.xrOrigin.Origin.transform;
+                var home = rig.position;
+                rig.position += new Vector3(9, -5, -8);
+                await Frames(3);
+                Require(Mathf.Abs(rig.position.y) < .09f && Mathf.Abs(Camera.main.transform.position.x) <= 3.13f &&
+                    Mathf.Abs(Camera.main.transform.position.z) <= 2.61f, "Unbounded tracked head or fall.");
+                rig.position = home;
+                await Frames(4);
+                Debug.Log("[R3] BODY_PASS perimeter and floor restored.");
                 var lamps = yard.Cast<Transform>().Where(t => t.name == "Lantern")
                     .Select(t => t.Find("Visual").GetComponent<Renderer>()).ToArray();
                 var day = lamps.Select(l => l.sharedMaterial).ToArray();
                 await Measure("Court", original);
                 Shot("Noon", new(0, 1.72f, -2.95f), new(-.14f, 1.12f, .64f), 63);
+                Shot("Grounds", new(-22, 22, -28), new(0, 0, 0), 62);
+                api.SetTimeOfDay(.663f);
+                Shot("Dusk", new(0, 1.72f, -2.95f), new(-.14f, 1.12f, .64f), 63);
                 if (flow) await R2InputCheck.Controls(extension, hands, flow, true);
                 else api.SetTimeOfDay(1);
                 Require(lamps.Select((l, i) => l.sharedMaterial != day[i]).All(b => b) &&
+                    RenderSettings.ambientLight.grayscale < .4f && lamps.All(l => l.GetComponentInChildren<Light>()?.enabled == true) &&
                     lamps.All(l => l.sharedMaterial.IsKeywordEnabled("_EMISSION")) &&
                     !assembly.FinishLight.enabled && sun.intensity < noon.intensity, "Night lighting.");
                 Shot("Night", new(0, 1.72f, -2.95f), new(-.14f, 1.12f, .64f), 63);
                 if (flow) await Press("timeNoon");
                 else api.SetTimeOfDay(.5f);
                 Require(lamps.Select((l, i) => l.sharedMaterial == day[i]).All(b => b) &&
+                    RenderSettings.ambientLight == noonAmbient &&
                     (sun.transform.rotation, sun.color, sun.intensity) == noon, "Noon restoration.");
                 var poses = grabs.Select(g => g.transform.position).ToArray();
                 if (flow)
                 {
+                    var credits = WorkshopGenerator.Root(scene, "WorkshopUI").Find("OpeningCredits");
+                    Require(credits && credits.gameObject.activeInHierarchy, "Opening credits missing.");
                     await Press("openingCodex");
+                    Require(!credits.gameObject.activeInHierarchy, "Opening credits remained in the codex.");
                     await Press("codexCells");
                     await Press("codexDetailBack");
                     await Press("codexBack");
+                    Require(credits.gameObject.activeInHierarchy, "Opening credits did not return from the codex.");
+                    Debug.Log("[Workshop] CREDIT_VISIBILITY_PASS codex and return.");
                 }
                 await R2InputCheck.Controls(extension, hands, flow);
                 api.SetDesk(R2Desk.Study);
@@ -114,8 +137,10 @@ namespace Workshop.Integration.Editor
                         Require(study.Find(part.Id).localPosition == original.Find(part.Id).localPosition, "Study drift " + part.Id);
                 }
                 api.SetSeparation(.85f);
+                await Wait(() => swap.AtFront);
+                Require(Mathf.Abs(study.position.x) < .01f && Mathf.Abs(study.position.z) < .01f, "Study missed front.");
                 Physics.SyncTransforms();
-                Shot("Study", new(.18f, 1.58f, -.48f), study.position + Vector3.up * .31f, 34);
+                Shot("Study", new(0, 1.54f, -1.28f), study.position + Vector3.up * .31f, 34);
                 await Pick(study.Find("Bracket_01"), R2Station.Study);
                 if (flow)
                 {
@@ -123,13 +148,14 @@ namespace Workshop.Integration.Editor
                     await Press("openingCompare");
                 }
                 else api.SetDesk(R2Desk.Compare);
+                await Wait(() => swap.AtFront);
                 Require(!original.gameObject.activeSelf && !right.Find("Pillar_02/Model").gameObject.activeSelf &&
                     right.Find("Pillar_02").GetComponent<Collider>().enabled &&
                     Mathf.Abs(right.Find("Ridge_01").localPosition.x - .06f) < .001f &&
                     Quaternion.Angle(right.Find("Base_01").localRotation, Quaternion.identity) > 179 &&
                     !extension.Find("Desk/CompareLeft").GetComponentInChildren<XRSimpleInteractable>(), "Compare layout.");
                 await Measure("Compare", right.parent);
-                Shot("Compare", new(.33f, 1.43f, -.38f), right.parent.position + Vector3.up * .12f, 26);
+                Shot("Compare", new(0, 1.36f, -1.53f), right.parent.position + Vector3.up * .12f, 26);
                 await Pick(right.Find("Pillar_02"), R2Station.Difference);
                 if (flow)
                 {
@@ -138,12 +164,13 @@ namespace Workshop.Integration.Editor
                         await Pick(right.Find(id), R2Station.Difference);
                         Require(right.Find(id + "/Mark").gameObject.activeSelf, "No confirmed mark " + id);
                     }
-                    Shot("Found", new(.33f, 1.43f, -.38f), right.parent.position + Vector3.up * .12f, 26);
+                    Shot("Found", new(0, 1.36f, -1.53f), right.parent.position + Vector3.up * .12f, 26);
                 }
                 else api.MarkDifference("Pillar_02");
                 Require(right.Find("Pillar_02/Mark").gameObject.activeSelf, "Missing difference feedback.");
                 if (flow) await Press("compareExit");
                 else api.SetDesk(R2Desk.Normal);
+                await Wait(() => !swap.Moving);
                 Require(!right.Find("Pillar_02/Mark").gameObject.activeSelf &&
                     right.Find("Pillar_02/Model").gameObject.activeSelf && original.gameObject.activeSelf &&
                     grabs.Select((g, i) => Vector3.Distance(g.transform.position, poses[i]) < .004f).All(b => b),
@@ -152,9 +179,24 @@ namespace Workshop.Integration.Editor
 
                 await Build(false);
                 CheckResult("completed");
+                api.SetDesk(R2Desk.Study);
+                await Wait(() => swap.AtFront);
+                CheckResult("swapped");
+                api.SetDesk(R2Desk.Normal);
+                await Wait(() => !swap.Moving);
+                CheckResult("restored");
                 api.SetTimeOfDay(1);
                 await Depart(interrupt: true);
                 await Depart(interrupt: false);
+                Require(travel.PavilionUnlocked && !yard.Find("Paving").gameObject.activeInHierarchy &&
+                    hall.gameObject.activeInHierarchy, "The workshop did not move under the roof.");
+                var outside = rig.position;
+                rig.position += new Vector3(2.6f, 0, 1.5f);
+                await Frames(3);
+                Require(Camera.main.transform.position.z <= gate.transform.position.z - .3f,
+                    "Walking beside a shut gate bypassed the wall.");
+                rig.position = outside;
+                await Frames(3);
                 Require(!api.GateOpen && !travel.GateOpen && !api.TryTravel(R2Area.Hall) &&
                     !yard.Find("Travel").gameObject.activeSelf, "Closed gate bypass.");
                 string closed = flow ? R2InputCheck.GateInstruction(flow) : null;
@@ -169,11 +211,24 @@ namespace Workshop.Integration.Editor
                 using var clip = Application.isBatchMode && scene.path == WorkshopGenerator.Path ? new R2Recording() : null;
                 clip?.Gate(28);
                 Shot("Closed", R2Recording.GateCamera, R2Recording.GateCenter, R2Recording.GateFov);
-                await Push(hands.Single(h => h.handedness == InteractorHandedness.Left), clip, 36);
-                await Frames(3);
-                Require(Mathf.Abs(gate.Angle - 36) < .01f && events.Count == 0, "Release did not hold.");
-                await Push(hands.Single(h => h.handedness == InteractorHandedness.Right), clip, 29, -5, -5, 65);
-                Require(gate.Angle == 95 && api.GateOpen && travel.GateOpen && events.SequenceEqual(new[] { true, false, true }) &&
+                var leftHand = hands.Single(h => h.handedness == InteractorHandedness.Left);
+                var rightHand = hands.Single(h => h.handedness == InteractorHandedness.Right);
+                if (flow) await R2InputCheck.PushFromOutside(rightHand, gate, clip);
+                else
+                {
+                    await Push(leftHand, clip, .014f);
+                    await Frames(3);
+                    Require(gate.Angle > 0 && gate.Angle < 1 && events.Count == 0, "A nudge moved the grip out of reach.");
+                    await Push(leftHand, clip, .055f);
+                    await Wait(() => gate.Angle == 95);
+                    await Push(rightHand, clip, -.06f);
+                    await Wait(() => gate.Angle == 0);
+                    if (Application.isBatchMode) await R2InputCheck.PushFromOutside(rightHand, gate, clip, braced: true);
+                    else await Push(rightHand, clip, .06f);
+                }
+                await Wait(() => gate.Angle == 95);
+                int transitions = flow ? 1 : 3;
+                Require(api.GateOpen && travel.GateOpen && events.SequenceEqual(flow ? new[] { true } : new[] { true, false, true }) &&
                     pads.All(p => p.isActiveAndEnabled), "Gate thresholds, clamping or pads.");
                 if (flow)
                 {
@@ -183,15 +238,22 @@ namespace Workshop.Integration.Editor
                     await Frames(2);
                     flow.gameObject.SetActive(true);
                     await Frames(3);
-                    Require(api.GateOpen && !api.TravelBusy && events.Count == 3 &&
+                    Require(api.GateOpen && !api.TravelBusy && events.Count == transitions &&
                         R2InputCheck.GateInstruction(flow) == open && pads.All(p => p.isActiveAndEnabled),
                         "Re-enabled R2Panel lost the open gate instruction.");
                     Debug.Log("[R2] GATE_REBIND_PASS " + open);
                 }
                 Shot("Open", R2Recording.GateCamera, R2Recording.GateCenter, R2Recording.GateFov);
-                Debug.Log("[R2] GATE_PASS left/right contact, release, re-grip, 65/60/55/95 degrees, failure/retry.");
+                Debug.Log($"[R2] GATE_PASS transitions={transitions} angle={gate.Angle}, failure/retry.");
                 if (Application.isBatchMode)
                 {
+                    if (flow)
+                    {
+                        await R2InputCheck.WalkIn(travel, gate, clip);
+                        Require(api.Area == R2Area.Hall && arrivals.SequenceEqual(new[] { R2Area.Gate, R2Area.Hall }),
+                            "Walking must report one Hall arrival before using a landing.");
+                        CheckResult("walked");
+                    }
                     await R2InputCheck.Pad(player, pads.Single(p => p.name == "Inside"), false);
                     Require(api.Area == R2Area.Hall && arrivals.SequenceEqual(new[] { R2Area.Gate, R2Area.Hall }),
                         "Hall crossing should report one arrival.");
@@ -199,16 +261,17 @@ namespace Workshop.Integration.Editor
                 else await Travel(R2Area.Hall);
                 api.SetTimeOfDay(.5f);
                 await Measure("Hall", hall);
-                clip?.Record(new(.76f, 2.25f, 21.92f), new(0, 4.5f, 32), 79, 36);
+                clip?.Record(new(.76f, 1.15f, -10.08f), new(0, 3.4f, 0), 79, 36);
                 clip?.Inspect(24);
-                Shot("Hall", new(.76f, 2.25f, 21.92f), new(0, 4.5f, 32), 79);
+                Shot("Hall", new(.76f, 1.15f, -10.08f), new(0, 3.4f, 0), 79);
+                Shot("Pavilion", new(16, 14, -18), new(0, 2, 0), 56);
                 if (flow) await Press("hallClaim");
                 else api.SetInspectionFault(true);
                 Require(!hall.Find("Bracket_01").gameObject.activeSelf && markers.gameObject.activeInHierarchy &&
                     original.Find("Bracket_01").gameObject.activeInHierarchy && assembly.FinishLight.enabled, "Inspection leak.");
                 foreach (Transform marker in markers) await Pick(marker, R2Station.Inspection);
                 await Frames(3);
-                Shot("Fault", new(0, 1.67f, 23.5f), new(0, 4.6f, 29), 68);
+                Shot("Fault", new(0, .57f, -8.5f), new(0, 3.5f, -3), 68);
                 clip?.Inspect(54);
                 if (flow)
                 {
@@ -218,7 +281,7 @@ namespace Workshop.Integration.Editor
                     Require(hall.Find("Bracket_01").gameObject.activeSelf, "Correct repair did not restore the hall.");
                 }
                 else api.SetInspectionFault(false);
-                Shot("Repaired", new(0, 1.67f, 23.5f), new(0, 4.6f, 29), 68);
+                Shot("Repaired", new(0, .57f, -8.5f), new(0, 3.5f, -3), 68);
                 clip?.Inspect(50);
                 api.SetInspectionFault(true);
                 foreach (string key in new[] { "Pillars", "Eaves" })
@@ -241,9 +304,10 @@ namespace Workshop.Integration.Editor
                 }
                 else await Travel(R2Area.Court);
                 CheckResult("returned");
+                Shot("NewHome", new(0, 1.68f, -2.36f), new(0, 1.65f, .44f), 77);
                 if (flow) R2InputCheck.CheckReplayAvailable();
-                Require(!gate.IsPassable && !api.GateOpen && !api.TravelBusy && gate.Angle == 0 && events.Count == 4 &&
-                    !hall.gameObject.activeInHierarchy && hall.Find("Bracket_01").gameObject.activeSelf &&
+                Require(!gate.IsPassable && !api.GateOpen && !api.TravelBusy && gate.Angle == 0 && events.Count == transitions + 1 &&
+                    hall.gameObject.activeInHierarchy && hall.Find("Bracket_01").gameObject.activeSelf &&
                     !markers.gameObject.activeSelf && assembly.FinishLight.enabled && grabs.All(g => g.isSelected) &&
                     completed == 1 && resets == 0 && failures == 1, "Travel changed result or left fault.");
                 if (flow)
@@ -280,6 +344,9 @@ namespace Workshop.Integration.Editor
                 if (flow) await Press("raceToWorkshop");
                 else api.ResetForRace();
                 Require(resets == 3 && original.gameObject.activeSelf && !assembly.FinishLight.enabled, "Race exit.");
+                Require(travel.PavilionUnlocked && hall.gameObject.activeInHierarchy &&
+                    !yard.Find("Paving").gameObject.activeSelf, "Replay lost pavilion.");
+                Debug.Log("[R3] PAVILION_PASS gate walls, preserved workshop, 9/9 and race replay.");
                 Debug.Log("[R2] WORLD_PASS ordinary=9 race=9 visits=1 landings=" + arrivals.Count +
                           " failures=1 resets=3 inspection=3.");
             }
@@ -393,11 +460,11 @@ namespace Workshop.Integration.Editor
                 }
             }
 
-            async Task Push(NearFarInteractor hand, R2Recording recording, params float[] angles)
+            async Task Push(NearFarInteractor hand, R2Recording recording, params float[] strokes)
             {
                 if (Application.isBatchMode)
                 {
-                    await R2InputCheck.Push(hand, gate, recording, angles);
+                    await R2InputCheck.Push(hand, gate, recording, strokes);
                     return;
                 }
                 var start = hand.transform.position;
@@ -409,9 +476,9 @@ namespace Workshop.Integration.Editor
                 Require(gate.IsSelectableBy((IXRSelectInteractor)hand), "Cannot grip at plate.");
                 hand.interactionManager.SelectEnter(hand, (IXRSelectInteractable)gate);
                 Require(hand.IsSelecting(gate) && !gate.IsSelectableBy((IXRSelectInteractor)hands.Single(h => h != hand)), "Grip ownership.");
-                foreach (float delta in angles)
+                foreach (float delta in strokes)
                 {
-                    hand.transform.position += gate.transform.forward * (delta * .35f / 75f);
+                    hand.transform.position += gate.transform.forward * delta;
                     gate.ProcessInteractable(XRInteractionUpdateOrder.UpdatePhase.Dynamic);
                 }
                 hand.interactionManager.SelectExit(hand, (IXRSelectInteractable)gate);

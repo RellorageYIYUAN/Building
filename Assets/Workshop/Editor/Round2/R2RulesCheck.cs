@@ -185,6 +185,8 @@ namespace Workshop.Round2.Editor
             Check(Mathf.Abs(mock.AppliedTime - 0.1f) < 1e-4f, "Morning light value forwarded");
             TimeSlider().value = 0.6f;
             Check(LabelIn("TimeBar", "TimeState").text == "时辰 · 午" && Mathf.Abs(mock.AppliedTime - 0.6f) < 1e-4f, "0.6 still noon, continuous value sent");
+            TimeSlider().value = .65f;
+            Check(LabelIn("TimeBar", "TimeState").text == "时辰 · 暮", "Sunset between noon and night.");
             TimeSlider().value = 2f / 3f;
             Check(LabelIn("TimeBar", "TimeState").text == "时辰 · 夜" && Node("TimeIcon").GetComponent<Image>().sprite.name == "TimeNight", "2/3 is night");
             TimeSlider().value = 0.95f;
@@ -475,7 +477,7 @@ namespace Workshop.Round2.Editor
             Check(LabelIn("GatePage", "Instruction").text == "靠近门环，握住向前推", "Still closed below threshold");
             mock.RaiseGate(true);
             await Frames(1);
-            Check(LabelIn("GatePage", "Instruction").text == "门已开，请选门内落点", "Open threshold updates instruction");
+            Check(LabelIn("GatePage", "Instruction").text == "门已开，可步行入殿", "Open threshold updates instruction");
             mock.RaiseGate(false);
             await Frames(1);
             Check(LabelIn("GatePage", "Instruction").text == "靠近门环，握住向前推", "Closing reverts instruction");
@@ -800,17 +802,17 @@ namespace Workshop.Round2.Editor
             Check(LabelIn("GatePage", "Instruction").text == "靠近门环，握住向前推", "Still below the opening threshold");
             mock.RaiseGate(true);
             await Frames(1);
-            Check(LabelIn("GatePage", "Instruction").text == "门已开，请选门内落点", "Pushed gate opens and updates the instruction");
+            Check(LabelIn("GatePage", "Instruction").text == "门已开，可步行入殿", "Pushed gate opens and updates the instruction");
             flow.enabled = false;
             await Frames(2);
             flow.enabled = true;
             await Frames(2);
             Check(mock.GateOpen && flow.CurrentArea == R2Area.Gate && IsActive("GatePage") &&
-                  LabelIn("GatePage", "Instruction").text == "门已开，请选门内落点" && LabelIn("GatePage", "Subtext").text.Contains("门内落点已经开放") &&
+                  LabelIn("GatePage", "Instruction").text == "门已开，可步行入殿" && LabelIn("GatePage", "Subtext").text.Contains("脚印") &&
                   Btn("GateReturn").interactable, "Re-enabled panel reads the already open gate and keeps the open instruction");
             flow.ConfigureOffline(mock, Camera.main, court, gate, hall);
             await Frames(2);
-            Check(mock.GateOpen && IsActive("GatePage") && LabelIn("GatePage", "Instruction").text == "门已开，请选门内落点",
+            Check(mock.GateOpen && IsActive("GatePage") && LabelIn("GatePage", "Instruction").text == "门已开，可步行入殿",
                 "Live rebind with an open gate keeps the open instruction without closing it again");
             Check(mock.StepOnHallLanding(), "Open gate still accepts the hall landing after rebinds");
             await Frames(2);

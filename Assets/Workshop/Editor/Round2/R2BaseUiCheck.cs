@@ -151,23 +151,18 @@ namespace Workshop.Round2.Editor
             var sharedRefs = renderers.ToDictionary(kv => kv.Key, kv => kv.Value.Select(r => r.sharedMaterials.ToArray()).ToArray());
             var sharedColors = sharedRefs.Values.SelectMany(rows => rows).SelectMany(mats => mats)
                 .Where(m => m && m.HasProperty("_BaseColor")).Distinct().Select(m => (mat: m, color: m.GetColor("_BaseColor"))).ToArray();
-            var block = new MaterialPropertyBlock();
-            var hintColor = new Color(1.8f, 0.95f, 0.13f, 1f);
-            bool IsHintBlock(Renderer r)
-            {
-                if (!r || !r.HasPropertyBlock()) return false;
-                r.GetPropertyBlock(block);
-                var c = block.GetColor("_BaseColor");
-                return !block.isEmpty && Mathf.Abs(c.r - hintColor.r) < .001f && Mathf.Abs(c.g - hintColor.g) < .001f &&
-                       Mathf.Abs(c.b - hintColor.b) < .001f && block.GetTexture("_BaseMap") == Texture2D.whiteTexture;
-            }
-            bool PieceLit(BuildPiece p) => p.GetComponentsInChildren<Renderer>(true).All(IsHintBlock);
+            var contour = Resources.Load<Shader>("WorkshopPartOutline");
+            Check(contour && !ShaderUtil.ShaderHasError(contour), "Part outline shader must import without errors");
+            bool Outlined(Renderer r) => r && !r.HasPropertyBlock() &&
+                r.TryGetComponent<PartOutline>(out var outline) && outline.Visible;
+            bool PieceLit(BuildPiece p) => p.GetComponentsInChildren<Renderer>(true).All(Outlined);
             string LitSlots() => string.Join(",", slots.Values.Where(s => s.Hint.activeSelf).Select(s => s.Id).OrderBy(id => id, StringComparer.Ordinal));
             string LitPieces() => string.Join(",", all.Where(PieceLit).Select(p => p.Id));
-            int LitRendererCount() => UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include).Count(IsHintBlock);
+            int LitRendererCount() => UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include).Count(Outlined);
             int ExpectedLitRenderers(params string[] ids) => ids.Sum(id => renderers[id].Length);
             void CheckSharedUntouched()
             {
+                Check(pieceRenderers.All(r => !r.HasPropertyBlock()), "Hints must not recolour or remove a piece texture");
                 foreach (var kv in sharedRefs)
                 {
                     var now = pieces[kv.Key].GetComponentsInChildren<Renderer>(true).Select(r => r.sharedMaterials).ToArray();
@@ -222,10 +217,10 @@ namespace Workshop.Round2.Editor
             Check(note.gameObject.activeSelf && note.text == "提示：" + WorkshopKnowledge.Entries[1].Hint, "Pillar hint text is shown");
             Check(LitSlots() == "Pillar_02,Pillar_03,Pillar_04", "Hint lights only the legal empty sockets, got: " + LitSlots());
             Check(LitPieces() == "Pillar_01,Pillar_02,Pillar_03", "Hint lights only the loose grabbable pieces of this stage, got: " + LitPieces());
-            Check(LitRendererCount() == ExpectedLitRenderers("Pillar_01", "Pillar_02", "Pillar_03"), "Only those three loose pieces carry the hint block");
+            Check(LitRendererCount() == ExpectedLitRenderers("Pillar_01", "Pillar_02", "Pillar_03"), "Only those three loose pieces have outlines");
             CheckSharedUntouched();
 
-            // A moving or recalled loose piece keeps its own renderer block and therefore keeps its highlight.
+            // A moving or recalled loose piece keeps its own outline.
             // Hold the test piece kinematic (no gravity, contact response or interpolation) so its displacement is exact,
             // then step real physics frames; the highlight must stay on the same renderers wherever they travel.
             var moving = pieces["Pillar_02"];
@@ -283,7 +278,7 @@ namespace Workshop.Round2.Editor
             await Drop(pieces["Pillar_01"], slots["Pillar_02"]);
             Check(LitPieces() == "Pillar_02,Pillar_03", "Placing pillar 01 darkens only that piece, got: " + LitPieces());
             Check(LitSlots() == "Pillar_03,Pillar_04", "Placing in socket 02 darkens only that socket, got: " + LitSlots());
-            Check(LitRendererCount() == ExpectedLitRenderers("Pillar_02", "Pillar_03"), "Only the two remaining loose pillars carry the hint block");
+            Check(LitRendererCount() == ExpectedLitRenderers("Pillar_02", "Pillar_03"), "Only the two remaining loose pillars have outlines");
             await Drop(pieces["Pillar_02"], slots["Pillar_03"]);
             Check(LitPieces() == "Pillar_03" && LitSlots() == "Pillar_04", "Placing pillar 02 leaves only pillar 03 and socket 04 lit");
             await Drop(pieces["Pillar_03"], slots["Pillar_04"]);

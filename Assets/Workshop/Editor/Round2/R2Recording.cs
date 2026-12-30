@@ -32,11 +32,11 @@ namespace Workshop.Integration.Editor
         }
 
         // Frame the delivered lintel and post bases in both screenshots and footage.
-        internal static readonly Vector3 GateCamera = new(.07f, 1.54f, 17.60f);
-        internal static readonly Vector3 GateCenter = new(0, 1.50f, 21);
+        internal static readonly Vector3 GateCamera = new(.07f, .44f, -14.40f);
+        internal static readonly Vector3 GateCenter = new(0, .40f, -11);
         internal const float GateFov = 57;
         internal void Gate(int count) => Record(GateCamera, GateCenter, GateFov, count);
-        internal void Inspect(int count) => Record(new(0, 1.67f, 23.5f), new(0, 4.6f, 29), 68, count);
+        internal void Inspect(int count) => Record(new(0, .57f, -8.5f), new(0, 3.5f, -3), 68, count);
 
         internal void Record(Vector3 position, Vector3 lookAt, float fov, int count)
         {
