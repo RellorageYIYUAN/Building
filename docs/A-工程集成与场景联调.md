@@ -24,7 +24,9 @@
 |---|---|
 | ![开场](../Deliverables/Report/Evidence/Opening.png) | ![完成](../Deliverables/Report/Evidence/Result.png) |
 
-[开场牌](../Deliverables/Report/Evidence/Welcome.png)、[成品近景](../Deliverables/Report/Evidence/Finished.png)和上图来自 C 的集成副本。图中用时来自自动测试，不能作为玩家体验时长。主场景未署名时显示“六步拼成一座殿宇”。录屏前在 `WorkshopUI → WorkshopSetup` 填写实际姓名，保存后重新生成。
+[成品近景](../Deliverables/Report/Evidence/Finished.png)和上图来自 C 的集成副本。图中用时来自自动测试，不能作为玩家体验时长。
+
+[当前开场全景](../Deliverables/Report/Round3/Opening.png)中，[主牌](../Deliverables/Report/Round3/Sign.png)按汇报首页顺序显示姚远、何承烨、王重惟、朱文博、李智仁。[右侧两块分工牌](../Deliverables/Report/Round3/Team.png)按汇报第 5 页分为场景与美术、交互开发、系统与 UI、文档与测试。在 `WorkshopUI → WorkshopSetup` 维护名单。若调整队员顺序，请同步核对 [WorkshopCredits.cs](../Assets/Workshop/Scripts/WorkshopCredits.cs) 的人员配对。开始游戏或进入图鉴后，分工牌自动隐藏。
 
 ## A 维护的边界
 
