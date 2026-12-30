@@ -46,9 +46,8 @@ namespace Workshop.Round2
         public event Action<R2Station, string> Selected;
 
         Transform viewer;
-        readonly List<Renderer> highlighted = new();
+        readonly List<PartOutline> highlighted = new();
         float highlightUntil;
-        MaterialPropertyBlock gold;
 
         // Called after the display and inspection prefabs are connected, never on the art assets.
         public void Configure(Transform source, Transform desk, Transform hall, Transform markers)
@@ -114,6 +113,7 @@ namespace Workshop.Round2
 
         public void SetDesk(R2Desk mode)
         {
+            if (!reference || !study || !left || !right) return; // scene teardown
             ClearHighlight();
             bool compare = mode == R2Desk.Compare;
             bool separate = mode == R2Desk.Study;
@@ -155,6 +155,7 @@ namespace Workshop.Round2
 
         public void SetInspectionFault(bool missingBracket)
         {
+            if (!bracket || !inspection) return;
             bracket.SetActive(!missingBracket);
             if (eaveLiner) eaveLiner.SetActive(!missingBracket);
             inspection.gameObject.SetActive(missingBracket);
@@ -175,11 +176,11 @@ namespace Workshop.Round2
             if (part.parent == study)
             {
                 ClearHighlight();
-                gold ??= new MaterialPropertyBlock();
-                gold.SetColor("_BaseColor", new Color(1.8f, .95f, .13f));
-                gold.SetTexture("_BaseMap", Texture2D.whiteTexture);
-                part.GetComponentsInChildren(false, highlighted);
-                foreach (var renderer in highlighted) renderer.SetPropertyBlock(gold);
+                foreach (var renderer in part.GetComponentsInChildren<MeshRenderer>(false))
+                {
+                    var outline = PartOutline.Show(renderer);
+                    if (outline) highlighted.Add(outline);
+                }
                 highlightUntil = Time.unscaledTime + .55f;
                 Selected?.Invoke(R2Station.Study, part.name);
             }
@@ -189,8 +190,8 @@ namespace Workshop.Round2
 
         void ClearHighlight()
         {
-            foreach (var renderer in highlighted)
-                if (renderer) renderer.SetPropertyBlock(null);
+            foreach (var outline in highlighted)
+                if (outline) outline.enabled = false;
             highlighted.Clear();
         }
 

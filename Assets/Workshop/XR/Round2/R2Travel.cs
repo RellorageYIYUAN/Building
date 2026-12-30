@@ -17,7 +17,11 @@ namespace Workshop.Round2
         public R2Area Area { get; private set; }
         public bool Busy { get; private set; }
         public bool GateOpen => gate && gate.IsPassable;
+        internal float GateAngle => gate.Angle;
         public bool TravelBusy => Busy;
+        public bool PavilionUnlocked { get; private set; }
+        [SerializeField] GameObject[] starterEnclosure;
+        [SerializeField] Transform workshop;
         public event Action<R2Area> Arrived;
         public event Action<R2Area> TravelFailed;
         public event Action<bool> GatePassable;
@@ -26,6 +30,22 @@ namespace Workshop.Round2
         Vector3 destination, departure;
         float deadline;
         bool returnPending;
+
+        public void ConfigurePavilion(Transform courtRoot, GameObject[] enclosure)
+        {
+            workshop = courtRoot;
+            starterEnclosure = enclosure;
+        }
+
+        // Move the architectural shell, never the selected rigidbodies, their homes or the UI.
+        // The upgrade lasts for this session, including replay and race resets.
+        void UnlockPavilion()
+        {
+            if (PavilionUnlocked || !workshop) return;
+            PavilionUnlocked = true;
+            foreach (var obj in starterEnclosure)
+                if (obj) obj.SetActive(false);
+        }
 
         public void Configure(TeleportationProvider service, GameObject originalPads, Transform returnPoint,
             GameObject zone, R2Gate door, Transform gatePoint, GameObject pads, R2Landing hallEntry,
@@ -87,6 +107,31 @@ namespace Workshop.Round2
             Area != R2Area.Court && gate.IsPassable && pad.isActiveAndEnabled &&
             pad.transform.IsChildOf(hallPads.transform) && Begin(R2Area.Hall, pad.transform.position);
 
+        internal bool RequestCourtPad(Transform pad) => Area == R2Area.Court && pad &&
+            pad.gameObject.activeInHierarchy && pad.IsChildOf(courtPads.transform) &&
+            Begin(R2Area.Court, pad.position);
+
+        internal void CrossDoorway(Vector3 feet)
+        {
+            if (Busy || Area != R2Area.Gate || !GateOpen) return;
+            Area = R2Area.Hall;
+            PlaceHallPanel(feet);
+            RefreshTargets();
+            Arrived?.Invoke(Area);
+        }
+
+        static readonly Vector3 PanelOffset = new(1.46f, 1.48f, .92f);
+        void PlaceHallPanel(Vector3 feet) => hallUI.position = feet + PanelOffset;
+
+        internal void FollowHallWalk(Vector3 feet)
+        {
+            // Keep a stationary aiming target while inspecting. Bring it forward
+            // after walking away, without reporting another arrival to the UI.
+            var delta = feet - (hallUI.position - PanelOffset);
+            if (delta.sqrMagnitude > 1.6f * 1.6f || Mathf.Abs(delta.y) > .6f)
+                PlaceHallPanel(feet);
+        }
+
         internal void ReturnWhenReady()
         {
             if (Busy) returnPending = requested != R2Area.Court;
@@ -143,8 +188,9 @@ namespace Workshop.Round2
             if (success)
             {
                 Area = next;
-                if (Area == R2Area.Hall) hallUI.position = destination + new Vector3(1.46f, 1.48f, .92f);
-                if (Area == R2Area.Court) gate.ResetGate();
+                if (Area == R2Area.Gate) UnlockPavilion();
+                if (Area == R2Area.Hall) PlaceHallPanel(destination);
+                if (Area == R2Area.Court && changedArea) gate.ResetGate();
             }
             else if (provider)
             {
@@ -153,7 +199,7 @@ namespace Workshop.Round2
                 provider.positionTransformation.targetPosition = departure;
                 provider.QueueTeleportRequest(Target(departure));
             }
-            visit.SetActive(Area != R2Area.Court);
+            visit.SetActive(PavilionUnlocked || Area != R2Area.Court);
             RefreshTargets();
             bool goBack = returnPending;
             returnPending = false;

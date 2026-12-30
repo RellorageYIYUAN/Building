@@ -13,7 +13,8 @@ namespace Workshop.Integration
     public sealed class WorkshopSetup : MonoBehaviour
     {
         public string projectTitle = "紫禁营造师";
-        public string[] memberNames = { "A 待填", "B 待填", "C 待填" };
+        [Tooltip("按汇报首页顺序填写。分工牌按此顺序引用五名成员。")]
+        public string[] memberNames = { "姚远", "何承烨", "王重惟", "朱文博", "李智仁" };
 
 #if UNITY_EDITOR
         void Awake()

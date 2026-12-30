@@ -173,12 +173,13 @@ namespace Workshop.Integration.Editor
             foreach (int side in new[] { -1, 1 })
             {
                 for (int n = -2; n < 2; n++)
-                    Visual("Wall", yard, new(2*n+1, 0, 3*side), side == 1 ? 0 : 180);
+                    Wall(new(2*n+1, 0, 3*side), side == 1 ? 0 : 180);
                 for (int n = -1; n <= 1; n++)
-                    Visual("Wall", yard, new(3.5f*side, 0, 2*n), -90*side);
+                    Wall(new(3.5f*side, 0, 2*n), -90*side);
                 var lantern = Visual("Lantern", yard, default);
-                lantern.position += yard.TransformPoint(new Vector3(2.32f*side, 2.14f, 2.58f))
-                                    - Anchor(lantern, "HangAnchor").position;
+                var hook = new Vector3(2.32f * side, 2.14f, 2.58f);
+                lantern.position += yard.TransformPoint(hook) - Anchor(lantern, "HangAnchor").position;
+                LanternStand(yard, hook, side);
                 if (PrefabUtility.IsPartOfPrefabInstance(lantern))
                     PrefabUtility.RecordPrefabInstancePropertyModifications(lantern);
                 var rack = Visual("Rack", yard, new(1.6f*side, 0, 0));
@@ -216,6 +217,13 @@ namespace Workshop.Integration.Editor
             return (Anchor(bench, "AssemblyAnchor"), Anchor(stand, "DisplayAnchor"),
                 Anchor(sign, "SignAnchor"), finish);
 
+            void Wall(Vector3 point, float yaw)
+            {
+                // A low parapet leaves the outer roofs and gardens visible at eye height.
+                var segment = Visual("Wall", yard, point - Vector3.up * 1.16f, yaw);
+                Box(segment, new(2, 2.4f, .32f), new(0, 1.2f, 0));
+            }
+
             Transform Elevated(string key, Vector3 position, float yaw, Vector3 size)
             {
                 var plinth = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -225,6 +233,44 @@ namespace Workshop.Integration.Editor
                 plinth.transform.localScale = size;
                 plinth.GetComponent<Renderer>().sharedMaterial = WorkshopBlockout.MaterialFor("Plinth", new(.37f,.43f,.45f));
                 return Visual(key, yard, position, yaw);
+            }
+        }
+
+        // These freestanding lamps remain under the eaves when the courtyard walls
+        // disappear. The mirrored arms point inward and clear the rear travel pad.
+        static void LanternStand(Transform yard, Vector3 hook, int side)
+        {
+            var stand = Node(yard, "LanternStand", new(hook.x + .26f * side, 0, hook.z));
+            var stone = WorkshopBlockout.MaterialFor("Stone", new Color32(184, 185, 180, 255));
+            var lacquer = WorkshopBlockout.MaterialFor("Vermilion", new Color32(179, 66, 51, 255));
+            var ink = WorkshopBlockout.MaterialFor("Ink", new Color32(32, 63, 71, 255));
+            var brass = WorkshopBlockout.MaterialFor("Gold", new Color32(242, 184, 68, 255));
+            const float post = .26f;
+            float top = hook.y;
+            Timber("StoneFoot", stone, post, .05f, .25f, .10f, .25f);
+            Timber("FootCap", stone, post, .135f, .185f, .07f, .185f);
+            Timber("Post", lacquer, post, .17f + top / 2, .10f, top, .10f);
+            Timber("Shoe", ink, post, .235f, .125f, .13f, .125f);
+            Timber("Collar", brass, post, .31f, .122f, .022f, .122f);
+            Timber("Brace", lacquer, post - .129f, top - .129f, .405f, .055f, .065f, -45f);
+            Timber("Arm", ink, -.02f, top + .045f, .77f, .09f, .12f);
+            Timber("Lip", brass, -.02f, top + .101f, .78f, .022f, .125f);
+            Timber("Cap", ink, post, top + .17f, .16f, .06f, .16f);
+            Timber("Finial", brass, post, top + .214f, .095f, .028f, .095f);
+            // One upper clearance box for the lamp and arm, one for the post.
+            // Keep the space below the shade open to rays instead of a solid slab.
+            Box(stand, new(.89f, .93f, .34f), new(0, top - .235f, 0));
+            Box(stand, new(.13f, top, .13f), new(post * side, top * .5f, 0));
+
+            void Timber(string name, Material material, float x, float y, float w, float h, float d, float angle = 0)
+            {
+                var piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Object.DestroyImmediate(piece.GetComponent<Collider>());
+                piece.name = name;
+                piece.transform.SetParent(stand, false);
+                piece.transform.SetLocalPositionAndRotation(new Vector3(x * side, y, 0), Quaternion.Euler(0, 0, angle * side));
+                piece.transform.localScale = new Vector3(w, h, d);
+                piece.GetComponent<Renderer>().sharedMaterial = material;
             }
         }
 

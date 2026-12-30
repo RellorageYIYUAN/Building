@@ -23,7 +23,7 @@ namespace Workshop.Integration.Editor
         const string NightPath = "Assets/Workshop/Art/Round2/Lighting/LanternNight.mat";
         const string Folder = "Assets/Workshop/Prefabs/Round2/World/";
         const string Operation = "Rebind Workshop extensions";
-        static readonly string[] Owned = { "World", "Desk", "Visit", "Anchors", "R2Panel", "R2TestPanel" };
+        static readonly string[] Owned = { "World", "Desk", "Visit", "Anchors", "R2Panel", "R2TestPanel", "PalaceGrounds" };
 
         // Called inside WorkshopGenerator's Undo group. Retain the root and unrelated siblings.
         internal static void Rebind(WorkshopAssembly assembly, Transform reference, Camera camera, bool sandbox = false)
@@ -67,9 +67,9 @@ namespace Workshop.Integration.Editor
                 PrefabUtility.RecordPrefabInstancePropertyModifications(gate.transform);
                 var outside = Node(gate.transform, "Outside", new(.34f, 0, -.48f));
                 var court = Node(anchors, "CourtReturn", new(0, 0, -2.18f));
-                // Keep the panel above the rack, clear of the left-hand travel pad and work order.
-                var courtUI = Anchor("CourtUI", court.position, new(-1.62f, 1.70f, 1.62f));
-                var gateUI = Anchor("GateUI", outside.position, new(1.62f, 1.47f, .12f));
+                // Leave the start sign and both credit boards inside the initial 16:9 view.
+                var courtUI = Anchor("CourtUI", court.position, new(-2.09f, 1.70f, 2.79f));
+                var gateUI = Anchor("GateUI", outside.position, new(1.62f, 1.47f, -.28f));
                 Floors(walk);
                 var pads = Node(walk, "Landings");
                 var inside = Pad("Inside", new(0, 0, 23.5f));
@@ -79,7 +79,24 @@ namespace Workshop.Integration.Editor
                 travel.Configure(service, yard.Find("Travel").gameObject, court, visit.gameObject, gate, outside,
                     pads.gameObject, inside, hallUI);
                 var models = R2ExhibitBuilder.Create(world, staging, visit, walk, reference);
-                api.Configure(assembly, models, travel, Lighting(world, yard));
+                // Put the raised floor exactly under the existing workshop, keeping
+                // every socket, seated rigidbody and all first-round anchors untouched.
+                var offset = -visit.Find("HallVisual").localPosition - Vector3.up * 1.10f;
+                visit.localPosition += offset;
+                gateUI.localPosition += offset;
+                hallUI.localPosition += offset;
+                travel.ConfigurePavilion(yard, yard.Cast<Transform>().Where(t => t.name is "Paving" or "Wall")
+                    .Select(t => t.gameObject).ToArray());
+                world.gameObject.AddComponent<R2WalkBounds>().Configure(service.GetComponentInParent<Unity.XR.CoreUtils.XROrigin>(),
+                    travel, gate.transform, yard);
+                world.gameObject.AddComponent<R2RayControls>().Configure(travel, service, yard.Find("Travel"), pads);
+                world.gameObject.AddComponent<R2DeskSwap>().Configure(assembly, staging.Find("Desk"));
+                var grounds = PalaceGroundsBuilder.Create(staging);
+                var lights = Lighting(world, yard);
+                lights.ConfigureExterior(GateLamps(walk), grounds.GetComponentsInChildren<Renderer>()
+                    .Where(r => r.name.EndsWith("_9", StringComparison.Ordinal)).ToArray());
+                PrefabUtility.RecordPrefabInstancePropertyModifications(lights);
+                api.Configure(assembly, models, travel, lights);
                 pads.gameObject.SetActive(false);
                 visit.gameObject.SetActive(false);
                 if (sandbox)
@@ -124,16 +141,55 @@ namespace Workshop.Integration.Editor
             finally { Object.DestroyImmediate(staging.gameObject); }
         }
 
+        static Renderer[] GateLamps(Transform parent)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Workshop/Prefabs/Art/Lantern.prefab");
+            var pair = new Renderer[2];
+            for (int i = 0; i < 2; i++)
+            {
+                var lamp = ((GameObject)PrefabUtility.InstantiatePrefab(asset, parent)).transform;
+                lamp.localPosition = new Vector3(i == 0 ? -1.25f : 1.25f, 2.82f, 20.48f) -
+                                     lamp.Find("HangAnchor").localPosition;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(lamp);
+                pair[i] = lamp.Find("Visual").GetComponent<Renderer>();
+            }
+            return pair;
+        }
+
         static void Floors(Transform parent)
         {
             var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
             floor.name = "GateFloor";
             floor.transform.SetParent(parent, false);
-            floor.transform.localScale = new Vector3(20, .12f, 22);
+            floor.transform.localScale = new Vector3(18.1f, .12f, 22);
             floor.transform.localPosition = new Vector3(0, -.06f, 28);
             floor.GetComponent<Renderer>().sharedMaterial = WorkshopBlockout.MaterialFor("Slate", Color.gray);
-            var platform = Node(parent, "HallFloor", new(0, .55f, 31.5f)).gameObject.AddComponent<BoxCollider>();
-            platform.size = new Vector3(13.1f, 1.1f, 9.1f);
+            var platform = Node(parent, "HallFloor", new(0, .55f, 32)).gameObject.AddComponent<BoxCollider>();
+            platform.size = new Vector3(13.1f, 1.1f, 8.1f);
+            var wall = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Workshop/Prefabs/Art/Wall.prefab");
+            Require(wall, "The entrance needs the delivered palace wall.");
+            foreach (int side in new[] { -1, 1 })
+            {
+                for (int i = 1; i <= 4; ++i) Wall(new(side * i * 2, 0, 21), 180);
+                for (int i = 0; i < 11; ++i) Wall(new(side * 9, 0, 18 + i * 2), -90 * side);
+                for (int i = 0; i < 5; ++i) Wall(new(side * (1 + 2 * i), 0, 39), 0);
+                foreach (int z in new[] { -1, 1 })
+                {
+                    var pillar = Node(parent, "Column", new(4.75f * side, 2.75f, 32 + z * 2.85f));
+                    var capsule = pillar.gameObject.AddComponent<CapsuleCollider>();
+                    capsule.height = 3.30f;
+                    capsule.radius = .46f;
+                }
+            }
+            void Wall(Vector3 pos, float yaw)
+            {
+                var segment = (GameObject)PrefabUtility.InstantiatePrefab(wall, parent);
+                segment.transform.SetLocalPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
+                PrefabUtility.RecordPrefabInstancePropertyModifications(segment.transform);
+                var box = segment.AddComponent<BoxCollider>();
+                box.center = new(0, 1.2f, 0);
+                box.size = new(2.01f, 2.4f, .32f);
+            }
         }
 
         static R2Lighting Lighting(Transform world, Transform yard)
@@ -213,6 +269,11 @@ namespace Workshop.Integration.Editor
             var world = root.Find("World");
             var assembly = WorkshopGenerator.Root(scene, "GeneratedWorkshop");
             var yard = assembly.Find("Courtyard");
+            Require(world.GetComponent<R2DeskSwap>() && world.GetComponent<R2WalkBounds>() &&
+                world.GetComponent<R2RayControls>() && root.Find("PalaceGrounds") &&
+                root.Find("Visit/HallVisual").position == Vector3.down * 1.10f &&
+                yard.Cast<Transform>().Count(c => c.name == "Wall" && c.GetComponent<BoxCollider>()) == 14,
+                "Missing play-area boundaries, palace, desk swap or direct ray controls.");
             Require(root.GetComponentsInChildren<R2World>(true).Length == 1 &&
                 root.GetComponentsInChildren<R2Gate>(true).Length == 1 &&
                 !root.Find("Visit").gameObject.activeSelf && root.Find("Desk") &&

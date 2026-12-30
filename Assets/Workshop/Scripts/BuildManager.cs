@@ -18,12 +18,7 @@ namespace Workshop.Assembly
         readonly Dictionary<string, BuildSocket> slotsById = new(StringComparer.Ordinal);
         readonly Dictionary<BuildSocket, BuildPiece> occupied = new();
         readonly Dictionary<BuildPiece, BuildSocket> installed = new();
-        // Active-hint feedback on piece renderers only. Per-renderer property blocks keep shared materials and display copies untouched.
-        readonly List<Renderer> highlighted = new();
-        MaterialPropertyBlock hintBlock;
-        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-        static readonly int BaseMapId = Shader.PropertyToID("_BaseMap");
-        static readonly Color PieceHintColor = new(1.8f, 0.95f, 0.13f, 1f);
+        readonly List<PartOutline> highlighted = new();
 
         public event Action<int, int, int, int> ProgressChanged;
         public event Action<float> Completed;
@@ -160,10 +155,6 @@ namespace Workshop.Assembly
         {
             ClearPieceHints();
             if (!Building || !hints || pieces == null) return;
-            hintBlock ??= new MaterialPropertyBlock();
-            hintBlock.Clear();
-            hintBlock.SetTexture(BaseMapId, Texture2D.whiteTexture);
-            hintBlock.SetColor(BaseColorId, PieceHintColor);
             foreach (var piece in pieces)
             {
                 if (!piece || piece.Kind != Stage || installed.ContainsKey(piece)) continue;
@@ -171,18 +162,19 @@ namespace Workshop.Assembly
                 if (!piece.Grab || !piece.Grab.enabled) continue;
                 foreach (var target in piece.GetComponentsInChildren<Renderer>(false))
                 {
-                    if (!target || !target.enabled) continue;
-                    target.SetPropertyBlock(hintBlock);
-                    highlighted.Add(target);
+                    var outline = PartOutline.Show(target);
+                    if (outline) highlighted.Add(outline);
                 }
             }
         }
 
         void ClearPieceHints()
         {
-            foreach (var target in highlighted) if (target) target.SetPropertyBlock(null);
+            foreach (var outline in highlighted) if (outline) outline.enabled = false;
             highlighted.Clear();
         }
+
+        void OnDisable() => ClearPieceHints();
 
         public void RecallLoosePieces()
         {

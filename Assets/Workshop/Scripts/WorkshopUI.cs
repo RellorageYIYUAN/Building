@@ -20,6 +20,7 @@ namespace Workshop.Assembly
         [SerializeField] Image[] dots;
         [SerializeField] Sprite empty, filled;
         Font regular, headline;
+        GameObject credits;
 
         // Round 2 wiring. The first-round Configure signature and events are unchanged.
         enum View { Opening, Order, Result }
@@ -69,10 +70,19 @@ namespace Workshop.Assembly
             foreach (var label in GetComponentsInChildren<Text>(true))
                 label.font = label.fontStyle == FontStyle.Bold ? headline : regular;
 
+            var setup = GetComponentInParent<Workshop.Integration.WorkshopSetup>();
+            if (setup && setup.memberNames?.Length == 5)
+            {
+                projectTitle = setup.projectTitle;
+                memberNames = setup.memberNames;
+            }
             title.text = string.IsNullOrWhiteSpace(projectTitle) ? "紫禁营造师" : projectTitle;
             string names = string.Join("　", (memberNames ?? Array.Empty<string>())
                 .Where(n => !string.IsNullOrWhiteSpace(n) && !n.Contains("待填")));
             members.text = names.Length == 0 ? "六步拼成一座殿宇" : names;
+            if (setup && memberNames?.Length == 5)
+                credits = WorkshopCredits.Create(setup.transform, opening.GetComponent<Image>().sprite,
+                    memberNames, regular, headline, eventCamera);
 
             orderCard = ChildRect(order, "KnowledgeCard");
             if (orderCard)
@@ -139,6 +149,7 @@ namespace Workshop.Assembly
 
         void OnDisable()
         {
+            if (credits) credits.SetActive(false);
             if (!manager) return;
             manager.ProgressChanged -= ShowProgress;
             manager.Completed -= ShowResult;
@@ -155,6 +166,7 @@ namespace Workshop.Assembly
         void OnDestroy()
         {
             UnsubscribeFlow();
+            if (credits) Destroy(credits);
             if (regular) Destroy(regular);
             if (headline) Destroy(headline);
             if (successPlate) Destroy(successPlate);
@@ -379,6 +391,7 @@ namespace Workshop.Assembly
         void Render()
         {
             if (!manager || !canvas) return;
+            if (credits) credits.SetActive(view == View.Opening && !BaseInputLocked);
             if (flow && flow.IsRaceMode)
             {
                 SetBlocked(false);

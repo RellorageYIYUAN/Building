@@ -64,8 +64,9 @@ namespace Workshop.Integration.Editor
             WorkshopRig.Validate(player);
             var manual = Root(scene, "ManualDecor");
             var ui = Root(scene, "WorkshopUI").GetComponent<WorkshopSetup>();
-            Require(ui && ui.memberNames?.Length == 3 && !string.IsNullOrWhiteSpace(ui.projectTitle),
-                "WorkshopUI needs WorkshopSetup, a title and three member fields.");
+            Require(ui && !string.IsNullOrWhiteSpace(ui.projectTitle) && ui.memberNames?.Length == 5 &&
+                ui.memberNames.All(name => !string.IsNullOrWhiteSpace(name) && !name.Contains("待填")),
+                "WorkshopUI needs a project title and five names in presentation order.");
             var camera = player.GetComponentInChildren<Camera>();
             var snapshot = manual.localToWorldMatrix;
             Undo.IncrementCurrentGroup();

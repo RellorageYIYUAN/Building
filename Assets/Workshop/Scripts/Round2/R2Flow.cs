@@ -778,7 +778,8 @@ namespace Workshop.Round2
             bool showQuit = mode == R2Mode.Race && racePhase == RacePhase.Timing;
             if (raceQuit && raceQuit.gameObject.activeSelf != showQuit) raceQuit.gameObject.SetActive(showQuit);
             int band = BandIndex(shown);
-            if (timeState) timeState.text = band == 0 ? "时辰 · 晨" : band == 1 ? "时辰 · 午" : "时辰 · 夜";
+            if (timeState) timeState.text = band == 0 ? "时辰 · 晨" : band == 2 ? "时辰 · 夜" :
+                shown > .60f ? "时辰 · 暮" : "时辰 · 午";
             if (timeIcon && timeIcons != null && band < timeIcons.Length && timeIcons[band]) timeIcon.sprite = timeIcons[band];
         }
 
@@ -1309,11 +1310,17 @@ namespace Workshop.Round2
         void UpdateGate()
         {
             if (!gateInstruction) return;
-            gateInstruction.text = gateOpen ? "门已开，请选门内落点" : "靠近门环，握住向前推";
+            gateInstruction.text = gateOpen ? "门已开，可步行入殿" : "靠近门环，握住向前推";
             if (gateSubtext)
                 gateSubtext.text = gateOpen
-                    ? "门内落点已经开放，请选一处落脚点进入样殿。"
-                    : "这不是按钮能代劳的门：走到门环旁，握住后把手向前推。";
+                    ? "沿正中的石阶登台，也可瞄准脚印按扳机传送。"
+                    : "握住门环或推板，向前轻推约 4 厘米即可松手。";
+#if UNITY_EDITOR
+            if (gateSubtext && UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation.XRInteractionSimulator.instance)
+                gateSubtext.text = gateOpen
+                    ? "松开 G，按 W 过门上石阶，也可点脚印。只动手时按 Tab 切回行走。"
+                    : "右手靠近门环，按住 G 再轻按 W。门扇转开后即可松手。";
+#endif
             if (gateStatus)
                 gateStatus.text = travelPending && travelDestination == R2Area.Court ? "正在返回工坊…" : gateNotice;
             if (gateReturn) gateReturn.interactable = !travelPending;

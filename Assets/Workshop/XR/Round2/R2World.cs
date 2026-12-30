@@ -36,6 +36,7 @@ namespace Workshop.Round2
         bool[] wasEnabled;
         bool race, building, ordinaryComplete, inReset;
         R2Desk desk;
+        R2DeskSwap swap;
         public R2Area Area => travel ? travel.Area : R2Area.Court;
         public bool GateOpen => travel && travel.GateOpen;
         public bool TravelBusy => travel && travel.TravelBusy;
@@ -51,6 +52,7 @@ namespace Workshop.Round2
 
         void OnEnable()
         {
+            swap = GetComponent<R2DeskSwap>();
             if (!assembly || !assembly.Manager || !exhibits || !travel || !lighting)
             {
                 Debug.LogError("Regenerate Workshop to bind the Round 2 world.", this);
@@ -82,6 +84,7 @@ namespace Workshop.Round2
                 travel.GatePassable -= Passable;
             }
             RestoreGrabs();
+            if (swap) swap.RestoreNow();
             source = null;
         }
 
@@ -89,6 +92,7 @@ namespace Workshop.Round2
         {
             building = total < 9;
             if (total == 0 && !race && desk != R2Desk.Normal) SetDesk(R2Desk.Normal);
+            if (total == 0 && swap) swap.RestoreNow();
             ProgressChanged?.Invoke(step, placed, required, total);
         }
 
@@ -106,6 +110,7 @@ namespace Workshop.Round2
             {
                 ordinaryComplete = building = race = false;
                 SetDesk(R2Desk.Normal);
+                if (swap) swap.RestoreNow();
                 lighting.Apply(.5f);
                 if (travel.Busy || Area != R2Area.Court) travel.ReturnWhenReady();
                 // C can enter RaceView synchronously. Do not undo that choice after the callback.
@@ -131,6 +136,7 @@ namespace Workshop.Round2
             else RestoreGrabs();
             desk = mode;
             exhibits.SetDesk(mode);
+            if (swap) swap.SetDesk(mode);
         }
 
         void RestoreGrabs()

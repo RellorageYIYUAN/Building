@@ -97,7 +97,7 @@ namespace Workshop.Integration.Editor
                     // Starter Assets' near caster ignores triggers. Only these two
                     // moving contacts are registered with XRI, never the frame or leaf.
                     var grip = Node(pivot.Find(name), name + "Contact").gameObject.AddComponent<SphereCollider>();
-                    grip.radius = .115f;
+                    grip.radius = .16f;
                     return grip;
                 }
             }
